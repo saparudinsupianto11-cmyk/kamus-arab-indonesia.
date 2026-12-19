@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kamus Arab – Indonesia Interaktif</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pengaturan tambahan untuk tipografi Arab yang elegan */
+    .font-arabic {
+      font-family: 'Amiri', serif;
+      line-height: 1.9;
+    }
+    .arab-size-normal .arab-word {
+      font-size: 2rem;
+    }
+    .arab-size-large .arab-word {
+      font-size: 2.75rem;
+    }
+    .arab-size-normal .arab-sentence {
+      font-size: 1.35rem;
+    }
+    .arab-size-large .arab-sentence {
+      font-size: 1.75rem;
+    }
+    /* Custom scrollbar halus */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Latar geometris Islami sangat halus */
+    .islamic-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 dark:bg-stone-950 dark:text-stone-100 transition-colors duration-200 min-h-screen flex flex-col arab-size-normal">
+
+  <!-- Header Utama -->
+  <header class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white shadow-lg islamic-pattern sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-inner">
+          <i class="fa-solid fa-book-open text-lg sm:text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+            Kamus Arab <span class="text-amber-400">–</span> Indonesia
+          </h1>
+          <p class="text-[11px] sm:text-xs text-emerald-100/80 font-arabic tracking-wide" dir="rtl">عَلَى طَرِيْقَةِ المُنْجِدِ</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Aksesibilitas: Ukuran Teks Arab & Mode Gelap -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="toggleArabSize" title="Ubah ukuran teks Arab" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition">
+          <span class="font-arabic text-base leading-none">ع</span>
+          <span id="arabSizeLabel" class="hidden sm:inline">Normal</span>
+        </button>
+        <button id="toggleTheme" title="Mode Gelap / Terang" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition">
+          <i id="themeIcon" class="fa-solid fa-moon text-amber-300"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab -->
+    <nav class="max-w-5xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto no-scrollbar border-t border-white/10">
+      <button data-tab="kamus" class="tab-btn active flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-amber-300 whitespace-nowrap transition">
+        <i class="fa-solid fa-magnifying-glass"></i> Kamus
+      </button>
+      <button data-tab="favorit" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-emerald-100/80 hover:text-white whitespace-nowrap transition">
+        <i class="fa-solid fa-star"></i> Favorit
+        <span id="favCountBadge" class="bg-amber-500/20 text-amber-300 text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button data-tab="tambah" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-emerald-100/80 hover:text-white whitespace-nowrap transition">
+        <i class="fa-solid fa-database"></i> Database &amp; Tambah
+      </button>
+      <button data-tab="quiz" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-emerald-100/80 hover:text-white whitespace-nowrap transition">
+        <i class="fa-solid fa-graduation-cap"></i> Quiz Hafalan
+      </button>
+    </nav>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-6">
+
+    <!-- ================= TAB: KAMUS ================= -->
+    <section id="tab-kamus" class="tab-content space-y-5">
+      <!-- Kotak Pencarian -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-800 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400"></i>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Cari Arab (dengan/tanpa harakat), Latin, atau Indonesia..."
+              class="w-full pl-11 pr-11 py-3.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm sm:text-base transition"
+            />
+            <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 flex items-center justify-center transition" title="Hapus pencarian">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <button id="btnOnlineSearch" class="px-4 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-book-atlas"></i> Cari di Al-Munjid (AI)
+          </button>
+        </div>
+
+        <!-- Saran Kata Populer & Tombol Perbanyak Cepat -->
+        <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-stone-500 dark:text-stone-400 font-medium">Populer:</span>
+            <button class="suggestion-chip px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">مدرسة</button>
+            <button class="suggestion-chip px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">مسجد</button>
+            <button class="suggestion-chip px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">belajar</button>
+            <button class="suggestion-chip px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">dokter</button>
+            <button class="suggestion-chip px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">sabun</button>
+          </div>
+          <button id="openBulkModalBtn" class="px-3 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-cloud-arrow-down"></i> Perbanyak Kosakata Online
+          </button>
+        </div>
+
+        <!-- Filter Kategori & Jenis Kata -->
+        <div class="space-y-2.5 pt-2 border-t border-stone-100 dark:border-stone-800">
+          <div id="categoryFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Diisi via JS -->
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs text-stone-500 dark:text-stone-400 mr-1">Jenis:</span>
+              <button data-type="Semua" class="type-chip active px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500 text-white transition">Semua</button>
+              <button data-type="Isim" class="type-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">Isim (Benda/Sifat)</button>
+              <button data-type="Fi'il" class="type-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">Fi'il (Kerja)</button>
+              <button data-type="Harf" class="type-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">Harf / Ungkapan</button>
+            </div>
+            <span id="resultCount" class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Menampilkan 0 kata</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Hasil Pencarian Online / AI -->
+      <div id="onlineResultContainer" class="hidden"></div>
+
+      <!-- Daftar Kartu Kosakata -->
+      <div id="dictionaryList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Kartu diisi via JS -->
+      </div>
+    </section>
+
+    <!-- ================= TAB: FAVORIT ================= -->
+    <section id="tab-favorit" class="tab-content hidden space-y-4">
+      <div class="flex items-center justify-between bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-400 flex items-center gap-2">
+            <i class="fa-solid fa-star text-amber-400"></i> Kosakata Favorit
+          </h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400">Daftar kata yang Anda tandai untuk dihafal.</p>
+        </div>
+        <button id="clearFavBtn" class="hidden text-xs px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 font-semibold transition">
+          <i class="fa-regular fa-trash-can mr-1"></i> Hapus Semua
+        </button>
+      </div>
+      <div id="favoritesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Diisi via JS -->
+      </div>
+    </section>
+
+    <!-- ================= TAB: TAMBAH KATA & DATABASE ================= -->
+    <section id="tab-tambah" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Form Tambah Manual -->
+        <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 sm:p-6 border border-stone-200 dark:border-stone-800 shadow-sm">
+          <h2 class="text-lg font-bold text-emerald-800 dark:text-emerald-400 mb-1 flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-amber-500"></i> Tambah Kosakata Manual
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mb-5">Kosakata tersimpan otomatis di browser ini.</p>
+
+          <form id="addWordForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Kata Arab (Berharakat) <span class="text-red-500">*</span></label>
+                <input id="inputArab" type="text" dir="rtl" required placeholder="مَثَلًا: قَلَمٌ" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 font-arabic text-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Transliterasi Latin <span class="text-red-500">*</span></label>
+                <input id="inputLatin" type="text" required placeholder="Contoh: Qalamun" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Arti Bahasa Indonesia <span class="text-red-500">*</span></label>
+              <input id="inputMeaning" type="text" required placeholder="Contoh: Pena / Pulpen" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Kategori</label>
+                <select id="inputCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="Sekolah/Madrasah">Sekolah/Madrasah</option>
+                  <option value="Rumah & Keluarga">Rumah &amp; Keluarga</option>
+                  <option value="Ibadah & Agama">Ibadah &amp; Agama</option>
+                  <option value="Sehari-hari">Sehari-hari</option>
+                  <option value="Alam & Hewan">Alam &amp; Hewan</option>
+                  <option value="Makanan & Minuman">Makanan &amp; Minuman</option>
+                  <option value="Waktu & Angka">Waktu &amp; Angka</option>
+                  <option value="Sifat & Perasaan">Sifat &amp; Perasaan</option>
+                  <option value="Pekerjaan">Pekerjaan</option>
+                  <option value="Perjalanan & Tempat">Perjalanan &amp; Tempat</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Jenis Kata</label>
+                <select id="inputType" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="Isim">Isim</option>
+                  <option value="Fi'il">Fi'il</option>
+                  <option value="Harf">Harf</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Akar Kata / Jamak / Tashrif <span class="text-stone-400 font-normal">(Opsional)</span></label>
+              <input id="inputPlural" type="text" placeholder="Contoh: ق-ل-م | ج: أَقْلَامٌ" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Contoh Kalimat Arab <span class="text-stone-400 font-normal">(Opsional)</span></label>
+                <input id="inputExArab" type="text" dir="rtl" placeholder="هٰذَا قَلَمٌ جَدِيْدٌ" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 font-arabic text-lg focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1.5">Arti Contoh Kalimat <span class="text-stone-400 font-normal">(Opsional)</span></label>
+                <input id="inputExId" type="text" placeholder="Ini adalah pena yang baru" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-save"></i> Simpan ke Kamus Lokal
+            </button>
+          </form>
+        </div>
+
+        <!-- Panel Manajemen Database & Sinkronisasi Online -->
+        <div class="space-y-5">
+          <!-- Card Statistik Database -->
+          <div class="bg-gradient-to-br from-emerald-800 to-teal-900 text-white rounded-2xl p-5 shadow-sm islamic-pattern">
+            <h3 class="text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">Ringkasan Database</h3>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div id="statTotalWords" class="text-2xl font-bold">0</div>
+                <div class="text-[11px] text-emerald-100/80">Total Kata</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div id="statBaseWords" class="text-2xl font-bold">0</div>
+                <div class="text-[11px] text-emerald-100/80">Bawaan Offline</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div id="statCustomWords" class="text-2xl font-bold">0</div>
+                <div class="text-[11px] text-emerald-100/80">Tambahan/Online</div>
+              </div>
+            </div>
+            <button id="openBulkModalBtn2" class="mt-4 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Perbanyak Kosakata Online (AI)
+            </button>
+          </div>
+
+          <!-- Pengaturan API Key Gemini (Siap Online) -->
+          <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-amber-300/70 dark:border-amber-700/70 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-400 flex items-center gap-2">
+              <i class="fa-solid fa-key text-amber-500"></i> Pengaturan API Key Online (Gemini)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400">
+              Agar fitur <strong>Cari di Al-Munjid (AI)</strong> &amp; <strong>Perbanyak Kosakata</strong> aktif saat di-onlinekan, masukkan API Key gratis dari
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 underline font-semibold">Google AI Studio</a>.
+              Tersimpan aman hanya di browser Anda.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1">
+                <input id="inputApiKey" type="password" placeholder="AIzaSy..." class="w-full pr-10 pl-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <button id="toggleApiKeyVis" type="button" title="Tampilkan/Sembunyikan" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+              <button id="btnSaveApiKey" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm transition whitespace-nowrap">
+                <i class="fa-solid fa-save mr-1"></i> Simpan Key
+              </button>
+            </div>
+            <p id="apiKeyStatus" class="text-[11px] font-medium text-stone-500 dark:text-stone-400"></p>
+          </div>
+
+          <!-- Export / Import JSON -->
+          <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-400 flex items-center gap-2">
+              <i class="fa-solid fa-file-code text-amber-500"></i> Cadangkan &amp; Impor JSON
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Ekspor seluruh kamus ke file JSON atau impor kembali dari perangkat Anda.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="btnExportJson" class="py-2.5 px-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download"></i> Ekspor JSON
+              </button>
+              <label class="cursor-pointer py-2.5 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-upload"></i> Impor File JSON
+                <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Sinkronisasi URL Raw JSON / CSV -->
+          <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 border border-stone-200 dark:border-stone-800 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-400 flex items-center gap-2">
+              <i class="fa-solid fa-globe text-amber-500"></i> Sinkronisasi URL Publik (JSON / CSV)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Masukkan URL mentah (misal GitHub Raw JSON atau Google Sheet CSV terpublikasi) untuk menggabungkan kosakata secara online.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="inputSyncUrl" type="url" placeholder="https://raw.githubusercontent.com/.../kamus.json" class="flex-1 px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <button id="btnSyncUrl" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-rotate"></i> Sinkronkan
+              </button>
+            </div>
+            <p id="syncStatus" class="hidden text-xs font-medium py-2 px-3 rounded-lg"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Kata Tambahan -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-stone-700 dark:text-stone-300">Kosakata Tambahan / Hasil Online (<span id="customCount">0</span>)</h3>
+          <button id="clearCustomBtn" class="hidden text-xs px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 font-medium transition">
+            <i class="fa-regular fa-trash-can mr-1"></i> Hapus Semua Tambahan
+          </button>
+        </div>
+        <div id="customWordsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB: QUIZ ================= -->
+    <section id="tab-quiz" class="tab-content hidden">
+      <div class="max-w-xl mx-auto bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm p-5 sm:p-7 text-center space-y-5">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+          <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            Skor: <span id="quizScore">0</span>
+          </span>
+          <span class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            Soal: <span id="quizNumber">1</span>
+          </span>
+        </div>
+
+        <div class="py-6 px-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-stone-800 border border-emerald-100 dark:border-emerald-900/50 space-y-2">
+          <p class="text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">Apa arti kata berikut?</p>
+          <div id="quizArabWord" class="font-arabic text-4xl sm:text-5xl font-bold text-emerald-950 dark:text-emerald-100 py-2" dir="rtl">...</div>
+          <p id="quizLatinWord" class="text-sm text-stone-500 dark:text-stone-400 italic">...</p>
+          <button id="quizAudioBtn" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-stone-800 border border-emerald-200 dark:border-emerald-800 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">
+            <i class="fa-solid fa-volume-high"></i> Dengarkan
+          </button>
+        </div>
+
+        <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Pilihan ganda diisi via JS -->
+        </div>
+
+        <div id="quizFeedback" class="hidden text-sm font-semibold py-2.5 px-4 rounded-xl"></div>
+
+        <button id="nextQuizBtn" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition flex items-center justify-center gap-2">
+          Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 text-center text-xs text-stone-500 dark:text-stone-400">
+      <p>Kamus Arab – Indonesia Interaktif &bull; Database Offline &amp; Online AI untuk memudahkan pembelajaran &amp; hafalan.</p>
+    </div>
+  </footer>
+
+  <!-- Modal: Perbanyak Kosakata Online (Bulk AI) -->
+  <div id="bulkModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-stone-900 w-full max-w-lg rounded-2xl border border-stone-200 dark:border-stone-700 shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-800 to-teal-900 px-5 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-cloud-arrow-down text-amber-300 text-lg"></i>
+          <h3 class="font-bold text-base">Perbanyak Kosakata Online (AI)</h3>
+        </div>
+        <button id="closeBulkModalBtn" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300">
+          Pilih topik untuk menambahkan <strong>10 kosakata Arab – Indonesia baru</strong> secara otomatis lengkap dengan harakat, transliterasi, akar kata, dan contoh kalimat. Duplikat akan dilewati otomatis.
+        </p>
+
+        <div>
+          <label class="block text-xs font-semibold mb-2">Pilih Topik Populer:</label>
+          <div class="flex flex-wrap gap-2">
+            <button class="topic-preset px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">Kosakata Kelas & Madrasah</button>
+            <button class="topic-preset px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">Percakapan Pasar</button>
+            <button class="topic-preset px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">Ibadah & Doa</button>
+            <button class="topic-preset px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">Kesehatan & Rumah Sakit</button>
+            <button class="topic-preset px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">Teknologi & Internet</button>
+            <button class="topic-preset px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">Olahraga & Hobi</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Atau Tulis Topik Kustom:</label>
+          <input id="bulkTopicInput" type="text" placeholder="Contoh: Peralatan Dapur, Cuaca, atau Bandara..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+
+        <div id="bulkProgress" class="hidden rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-3.5 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200 flex items-center gap-3">
+          <i class="fa-solid fa-spinner fa-spin text-amber-500 text-lg"></i>
+          <span id="bulkProgressText">Menghubungi AI dan menyusun 10 kosakata baru...</span>
+        </div>
+
+        <button id="btnGenerateBulk" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Tambahkan 10 Kosakata Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div class="bg-emerald-900 dark:bg-emerald-800 text-white px-4 py-2.5 rounded-full shadow-lg border border-amber-400/40 text-xs sm:text-sm font-medium flex items-center gap-2">
+      <i class="fa-solid fa-check-circle text-amber-400"></i>
+      <span id="toastMsg">Teks disalin!</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATABASE BAWAAN OFFLINE (150 Kosakata Praktis Arab - Indonesia)
+    // =========================================================================
+    const BASE_DICTIONARY = [
+      // --- Sekolah/Madrasah (18) ---
+      { id: 'b1', arab: 'مَدْرَسَةٌ', latin: 'Madrasatun', meaning: 'Sekolah / Madrasah', category: 'Sekolah/Madrasah', type: 'Isim', root: 'د-ر-س', plural: 'ج: مَدَارِسُ', exArab: 'أَذْهَبُ إِلَى الْمَدْرَسَةِ صَبَاحًا', exId: 'Saya pergi ke sekolah pada pagi hari.' },
+      { id: 'b2', arab: 'كِتَابٌ', latin: 'Kitaabun', meaning: 'Buku / Kitab', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ك-ت-ب', plural: 'ج: كُتُبٌ', exArab: 'هٰذَا كِتَابٌ مُفِيْدٌ', exId: 'Ini adalah buku yang bermanfaat.' },
+      { id: 'b3', arab: 'قَلَمٌ', latin: 'Qalamun', meaning: 'Pena / Pulpen', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ق-ل-م', plural: 'ج: أَقْلَامٌ', exArab: 'أَكْتُبُ بِالْقَلَمِ', exId: 'Saya menulis dengan pena.' },
+      { id: 'b4', arab: 'دَفْتَرٌ', latin: 'Daftarun', meaning: 'Buku tulis', category: 'Sekolah/Madrasah', type: 'Isim', root: '-', plural: 'ج: دَفَاتِرُ', exArab: 'اِفْتَحْ دَفْتَرَكَ', exId: 'Bukalah buku tulismu.' },
+      { id: 'b5', arab: 'أُسْتَاذٌ', latin: 'Ustaadzun', meaning: 'Guru laki-laki / Ustadz', category: 'Sekolah/Madrasah', type: 'Isim', root: '-', plural: 'ج: أَسَاتِذَةٌ', exArab: 'الْأُسْتَاذُ يَشْرَحُ الدَّرْسَ', exId: 'Guru sedang menjelaskan pelajaran.' },
+      { id: 'b6', arab: 'أُسْتَاذَةٌ', latin: 'Ustaadzatun', meaning: 'Guru perempuan / Ustadzah', category: 'Sekolah/Madrasah', type: 'Isim', root: '-', plural: 'ج: أُسْتَاذَاتٌ', exArab: 'الْأُسْتَاذَةُ فِي الْفَصْلِ', exId: 'Bu guru berada di dalam kelas.' },
+      { id: 'b7', arab: 'طَالِبٌ', latin: 'Thaalibun', meaning: 'Siswa / Pelajar laki-laki', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ط-ل-ب', plural: 'ج: طُلَّابٌ', exArab: 'هُوَ طَالِبٌ مُجْتَهِدٌ', exId: 'Dia adalah siswa yang rajin.' },
+      { id: 'b8', arab: 'طَالِبَةٌ', latin: 'Thaalibatun', meaning: 'Siswi / Pelajar perempuan', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ط-ل-ب', plural: 'ج: طَالِبَاتٌ', exArab: 'هِيَ طَالِبَةٌ ذَكِيَّةٌ', exId: 'Dia adalah siswi yang cerdas.' },
+      { id: 'b9', arab: 'فَصْلٌ', latin: 'Fashlun', meaning: 'Kelas', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ف-ص-ل', plural: 'ج: فُصُوْلٌ', exArab: 'الْفَصْلُ نَظِيْفٌ جِدًّا', exId: 'Kelas itu sangat bersih.' },
+      { id: 'b10', arab: 'سَبُّوْرَةٌ', latin: 'Sabbuuratun', meaning: 'Papan tulis', category: 'Sekolah/Madrasah', type: 'Isim', root: 'س-ب-ر', plural: 'ج: سَبُّوْرَاتٌ', exArab: 'امْسَحِ السَّبُّوْرَةَ', exId: 'Hapuslah papan tulis itu.' },
+      { id: 'b11', arab: 'مَكْتَبَةٌ', latin: 'Maktabatun', meaning: 'Perpustakaan', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ك-ت-ب', plural: 'ج: مَكْتَبَاتٌ', exArab: 'أَقْرَأُ فِي الْمَكْتَبَةِ', exId: 'Saya membaca di perpustakaan.' },
+      { id: 'b12', arab: 'دَرْسٌ', latin: 'Darsun', meaning: 'Pelajaran', category: 'Sekolah/Madrasah', type: 'Isim', root: 'د-ر-س', plural: 'ج: دُرُوْسٌ', exArab: 'الدَّرْسُ سَهْلٌ', exId: 'Pelajaran itu mudah.' },
+      { id: 'b13', arab: 'اِمْتِحَانٌ', latin: 'Imtihaanun', meaning: 'Ujian', category: 'Sekolah/Madrasah', type: 'Isim', root: 'م-ح-ن', plural: 'ج: اِمْتِحَانَاتٌ', exArab: 'غَدًا اِمْتِحَانُ اللُّغَةِ الْعَرَبِيَّةِ', exId: 'Besok ada ujian bahasa Arab.' },
+      { id: 'b14', arab: 'حَقِيْبَةٌ', latin: 'Haqiibatun', meaning: 'Tas', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ح-ق-ب', plural: 'ج: حَقَائِبُ', exArab: 'الْكِتَابُ فِي الْحَقِيْبَةِ', exId: 'Buku itu ada di dalam tas.' },
+      { id: 'b15', arab: 'مِمْسَحَةٌ', latin: 'Mimsahatun', meaning: 'Penghapus', category: 'Sekolah/Madrasah', type: 'Isim', root: 'م-س-ح', plural: 'ج: مَمَاسِحُ', exArab: 'أَعِرْنِي الْمِمْسَحَةَ', exId: 'Pinjami saya penghapus.' },
+      { id: 'b16', arab: 'مِسْطَرَةٌ', latin: 'Mistharatun', meaning: 'Penggaris', category: 'Sekolah/Madrasah', type: 'Isim', root: 'س-ط-ر', plural: 'ج: مَسَاطِرُ', exArab: 'الْمِسْطَرَةُ طَوِيْلَةٌ', exId: 'Penggaris itu panjang.' },
+      { id: 'b17', arab: 'جَامِعَةٌ', latin: "Jaami'atun", meaning: 'Universitas', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ج-م-ع', plural: 'ج: جَامِعَاتٌ', exArab: 'أَدْرُسُ فِي الْجَامِعَةِ', exId: 'Saya kuliah di universitas.' },
+      { id: 'b18', arab: 'شَهَادَةٌ', latin: 'Syahaadatun', meaning: 'Ijazah / Sertifikat', category: 'Sekolah/Madrasah', type: 'Isim', root: 'ش-ه-د', plural: 'ج: شَهَادَاتٌ', exArab: 'حَصَلَ عَلَى الشَّهَادَةِ', exId: 'Ia memperoleh ijazah.' },
+
+      // --- Rumah & Keluarga (18) ---
+      { id: 'b19', arab: 'بَيْتٌ', latin: 'Baitun', meaning: 'Rumah', category: 'Rumah & Keluarga', type: 'Isim', root: 'ب-ي-ت', plural: 'ج: بُيُوْتٌ', exArab: 'بَيْتِيْ قَرِيْبٌ مِنَ الْمَسْجِدِ', exId: 'Rumahku dekat dari masjid.' },
+      { id: 'b20', arab: 'أَبٌ', latin: 'Abun', meaning: 'Ayah', category: 'Rumah & Keluarga', type: 'Isim', root: 'أ-ب-و', plural: 'ج: آبَاءٌ', exArab: 'أَبِيْ يَعْمَلُ فِي الْمَكْتَبِ', exId: 'Ayahku bekerja di kantor.' },
+      { id: 'b21', arab: 'أُمٌّ', latin: 'Ummun', meaning: 'Ibu', category: 'Rumah & Keluarga', type: 'Isim', root: 'أ-م-م', plural: 'ج: أُمَّهَاتٌ', exArab: 'أُحِبُّ أُمِّيْ كَثِيْرًا', exId: 'Aku sangat menyayangi ibuku.' },
+      { id: 'b22', arab: 'أَخٌ', latin: 'Akhun', meaning: 'Saudara laki-laki', category: 'Rumah & Keluarga', type: 'Isim', root: 'أ-خ-و', plural: 'ج: إِخْوَةٌ', exArab: 'هٰذَا أَخِي الْكَبِيْرُ', exId: 'Ini adalah kakak laki-lakiku.' },
+      { id: 'b23', arab: 'أُخْتٌ', latin: 'Ukhtun', meaning: 'Saudara perempuan', category: 'Rumah & Keluarga', type: 'Isim', root: 'أ-خ-و', plural: 'ج: أَخَوَاتٌ', exArab: 'أُخْتِيْ تَطْبُخُ فِي الْمَطْبَخِ', exId: 'Saudara perempuanku memasak di dapur.' },
+      { id: 'b24', arab: 'جَدٌّ', latin: 'Jaddun', meaning: 'Kakek', category: 'Rumah & Keluarga', type: 'Isim', root: 'ج-د-د', plural: 'ج: أَجْدَادٌ', exArab: 'جَدِّيْ يَسْكُنُ فِي الْقَرْيَةِ', exId: 'Kakekku tinggal di desa.' },
+      { id: 'b25', arab: 'جَدَّةٌ', latin: 'Jaddatun', meaning: 'Nenek', category: 'Rumah & Keluarga', type: 'Isim', root: 'ج-د-د', plural: 'ج: جَدَّاتٌ', exArab: 'أَزُوْرُ جَدَّتِيْ', exId: 'Saya mengunjungi nenekku.' },
+      { id: 'b26', arab: 'اِبْنٌ', latin: 'Ibnun', meaning: 'Anak laki-laki', category: 'Rumah & Keluarga', type: 'Isim', root: 'ب-ن-و', plural: 'ج: أَبْنَاءٌ', exArab: 'هُوَ اِبْنٌ صَالِحٌ', exId: 'Dia adalah anak laki-laki yang shalih.' },
+      { id: 'b27', arab: 'بِنْتٌ', latin: 'Bintun', meaning: 'Anak perempuan', category: 'Rumah & Keluarga', type: 'Isim', root: 'ب-ن-و', plural: 'ج: بَنَاتٌ', exArab: 'هِيَ بِنْتٌ مُؤَدَّبَةٌ', exId: 'Dia adalah anak perempuan yang sopan.' },
+      { id: 'b28', arab: 'أُسْرَةٌ', latin: 'Usratun', meaning: 'Keluarga', category: 'Rumah & Keluarga', type: 'Isim', root: 'أ-س-ر', plural: 'ج: أُسَرٌ', exArab: 'هٰذِهِ أُسْرَتِي السَّعِيْدَةُ', exId: 'Ini adalah keluargaku yang bahagia.' },
+      { id: 'b29', arab: 'غُرْفَةٌ', latin: 'Ghurfatun', meaning: 'Kamar / Ruangan', category: 'Rumah & Keluarga', type: 'Isim', root: 'غ-ر-ف', plural: 'ج: غُرَفٌ', exArab: 'غُرْفَةُ النَّوْمِ مُرَتَّبَةٌ', exId: 'Kamar tidur itu rapi.' },
+      { id: 'b30', arab: 'مَطْبَخٌ', latin: 'Mathbakhun', meaning: 'Dapur', category: 'Rumah & Keluarga', type: 'Isim', root: 'ط-ب-خ', plural: 'ج: مَطَابِخُ', exArab: 'أُمِّيْ فِي الْمَطْبَخِ', exId: 'Ibuku berada di dapur.' },
+      { id: 'b31', arab: 'حَمَّامٌ', latin: 'Hammaamun', meaning: 'Kamar mandi', category: 'Rumah & Keluarga', type: 'Isim', root: 'ح-م-م', plural: 'ج: حَمَّامَاتٌ', exArab: 'الْحَمَّامُ نَظِيْفٌ', exId: 'Kamar mandi itu bersih.' },
+      { id: 'b32', arab: 'بَابٌ', latin: 'Baabun', meaning: 'Pintu', category: 'Rumah & Keluarga', type: 'Isim', root: 'ب-و-ب', plural: 'ج: أَبْوَابٌ', exArab: 'أَغْلِقِ الْبَابَ', exId: 'Tutuplah pintunya.' },
+      { id: 'b33', arab: 'نَافِذَةٌ', latin: 'Naafidzatun', meaning: 'Jendela', category: 'Rumah & Keluarga', type: 'Isim', root: 'ن-ف-ذ', plural: 'ج: نَوَافِذُ', exArab: 'اِفْتَحِ النَّافِذَةَ', exId: 'Bukalah jendelanya.' },
+      { id: 'b34', arab: 'كُرْسِيٌّ', latin: 'Kursiyyun', meaning: 'Kursi', category: 'Rumah & Keluarga', type: 'Isim', root: 'ك-ر-س', plural: 'ج: كَرَاسِيُّ', exArab: 'اِجْلِسْ عَلَى الْكُرْسِيِّ', exId: 'Duduklah di atas kursi.' },
+      { id: 'b35', arab: 'مَكْتَبٌ', latin: 'Maktabun', meaning: 'Meja / Kantor', category: 'Rumah & Keluarga', type: 'Isim', root: 'ك-ت-ب', plural: 'ج: مَكَاتِبُ', exArab: 'الْقَلَمُ عَلَى الْمَكْتَبِ', exId: 'Pena ada di atas meja.' },
+      { id: 'b36', arab: 'سَرِيْرٌ', latin: 'Sariirun', meaning: 'Tempat tidur / Kasur', category: 'Rumah & Keluarga', type: 'Isim', root: 'س-ر-ر', plural: 'ج: سُرُرٌ', exArab: 'أَنَامُ عَلَى السَّرِيْرِ', exId: 'Saya tidur di atas kasur.' },
+
+      // --- Ibadah & Agama (16) ---
+      { id: 'b37', arab: 'مَسْجِدٌ', latin: 'Masjidun', meaning: 'Masjid', category: 'Ibadah & Agama', type: 'Isim', root: 'س-ج-د', plural: 'ج: مَسَاجِدُ', exArab: 'نُصَلِّيْ فِي الْمَسْجِدِ', exId: 'Kami shalat di masjid.' },
+      { id: 'b38', arab: 'صَلَاةٌ', latin: 'Shalaatun', meaning: 'Shalat', category: 'Ibadah & Agama', type: 'Isim', root: 'ص-ل-و', plural: 'ج: صَلَوَاتٌ', exArab: 'الصَّلَاةُ عِمَادُ الدِّيْنِ', exId: 'Shalat adalah tiang agama.' },
+      { id: 'b39', arab: 'وُضُوْءٌ', latin: "Wudhuu'un", meaning: 'Wudhu', category: 'Ibadah & Agama', type: 'Isim', root: 'و-ض-أ', plural: '-', exArab: 'أَتَوَضَّأُ قَبْلَ الصَّلَاةِ', exId: 'Saya berwudhu sebelum shalat.' },
+      { id: 'b40', arab: 'صَوْمٌ', latin: 'Shaumun', meaning: 'Puasa', category: 'Ibadah & Agama', type: 'Isim', root: 'ص-و-م', plural: '-', exArab: 'الصَّوْمُ فِيْ شَهْرِ رَمَضَانَ', exId: 'Puasa di bulan Ramadhan.' },
+      { id: 'b41', arab: 'زَكَاةٌ', latin: 'Zakaatun', meaning: 'Zakat', category: 'Ibadah & Agama', type: 'Isim', root: 'ز-ك-و', plural: '-', exArab: 'أُخْرِجُ الزَّكَاةَ لِلْفُقَرَاءِ', exId: 'Saya mengeluarkan zakat untuk fakir miskin.' },
+      { id: 'b42', arab: 'حَجٌّ', latin: 'Hajjun', meaning: 'Haji', category: 'Ibadah & Agama', type: 'Isim', root: 'ح-ج-ج', plural: '-', exArab: 'الْحَجُّ إِلَى مَكَّةَ', exId: 'Haji ke kota Makkah.' },
+      { id: 'b43', arab: 'دُعَاءٌ', latin: "Du'aa'un", meaning: 'Doa', category: 'Ibadah & Agama', type: 'Isim', root: 'د-ع-و', plural: 'ج: أَدْعِيَةٌ', exArab: 'الدُّعَاءُ سِلَاحُ الْمُؤْمِنِ', exId: 'Doa adalah senjata orang mukmin.' },
+      { id: 'b44', arab: 'قُرْآنٌ', latin: "Qur'aanun", meaning: 'Al-Qur\'an', category: 'Ibadah & Agama', type: 'Isim', root: 'ق-ر-أ', plural: '-', exArab: 'أَقْرَأُ الْقُرْآنَ كُلَّ يَوْمٍ', exId: 'Saya membaca Al-Qur\'an setiap hari.' },
+      { id: 'b45', arab: 'إِيْمَانٌ', latin: 'Iimaanun', meaning: 'Iman', category: 'Ibadah & Agama', type: 'Isim', root: 'أ-م-ن', plural: '-', exArab: 'النَّظَافَةُ مِنَ الْإِيْمَانِ', exId: 'Kebersihan adalah sebagian dari iman.' },
+      { id: 'b46', arab: 'تَوْبَةٌ', latin: 'Taubatun', meaning: 'Taubat', category: 'Ibadah & Agama', type: 'Isim', root: 'ت-و-ب', plural: '-', exArab: 'أَتُوْبُ إِلَى اللّٰهِ', exId: 'Aku bertaubat kepada Allah.' },
+      { id: 'b47', arab: 'جَنَّةٌ', latin: 'Jannatun', meaning: 'Surga / Taman', category: 'Ibadah & Agama', type: 'Isim', root: 'ج-ن-ن', plural: 'ج: جَنَّاتٌ', exArab: 'أَسْأَلُ اللّٰهَ الْجَنَّةَ', exId: 'Aku memohon surga kepada Allah.' },
+      { id: 'b48', arab: 'نَارٌ', latin: 'Naarun', meaning: 'Neraka / Api', category: 'Ibadah & Agama', type: 'Isim', root: 'ن-و-ر', plural: 'ج: نِيْرَانٌ', exArab: 'أَعُوْذُ بِاللّٰهِ مِنَ النَّارِ', exId: 'Aku berlindung kepada Allah dari api neraka.' },
+      { id: 'b49', arab: 'أَذَانٌ', latin: 'Adzaanun', meaning: 'Adzan', category: 'Ibadah & Agama', type: 'Isim', root: 'أ-ذ-ن', plural: '-', exArab: 'أَسْمَعُ صَوْتَ الْأَذَانِ', exId: 'Saya mendengar suara adzan.' },
+      { id: 'b50', arab: 'إِمَامٌ', latin: 'Imaamun', meaning: 'Imam / Pemimpin', category: 'Ibadah & Agama', type: 'Isim', root: 'أ-م-م', plural: 'ج: أَئِمَّةٌ', exArab: 'الْإِمَامُ يَؤُمُّ الصَّلَاةَ', exId: 'Imam memimpin shalat.' },
+      { id: 'b51', arab: 'صَدَقَةٌ', latin: 'Shadaqatun', meaning: 'Sedekah', category: 'Ibadah & Agama', type: 'Isim', root: 'ص-د-ق', plural: 'ج: صَدَقَاتٌ', exArab: 'الصَّدَقَةُ تَدْفَعُ الْبَلَاءَ', exId: 'Sedekah menolak bala.' },
+      { id: 'b52', arab: 'مُصَلًّى', latin: 'Mushalla', meaning: 'Mushalla / Tempat shalat', category: 'Ibadah & Agama', type: 'Isim', root: 'ص-ل-و', plural: '-', exArab: 'نَجْتَمِعُ فِي الْمُصَلَّى', exId: 'Kami berkumpul di mushalla.' },
+
+      // --- Sehari-hari / Kata Kerja & Ungkapan (24) ---
+      { id: 'b53', arab: 'كَتَبَ', latin: 'Kataba', meaning: 'Menulis', category: 'Sehari-hari', type: "Fi'il", root: 'ك-ت-ب', plural: 'يَكْتُبُ - اُكْتُبْ', exArab: 'كَتَبَ الطَّالِبُ الدَّرْسَ', exId: 'Siswa itu telah menulis pelajaran.' },
+      { id: 'b54', arab: 'قَرَأَ', latin: "Qara'a", meaning: 'Membaca', category: 'Sehari-hari', type: "Fi'il", root: 'ق-ر-أ', plural: 'يَقْرَأُ - اِقْرَأْ', exArab: 'اِقْرَأْ هٰذِهِ الرِّسَالَةَ', exId: 'Bacalah surat ini.' },
+      { id: 'b55', arab: 'ذَهَبَ', latin: 'Dzahaba', meaning: 'Pergi', category: 'Sehari-hari', type: "Fi'il", root: 'ذ-ه-ب', plural: 'يَذْهَبُ - اِذْهَبْ', exArab: 'ذَهَبْتُ إِلَى السُّوْقِ', exId: 'Saya telah pergi ke pasar.' },
+      { id: 'b56', arab: 'رَجَعَ', latin: "Raja'a", meaning: 'Pulang / Kembali', category: 'Sehari-hari', type: "Fi'il", root: 'ر-ج-ع', plural: 'يَرْجِعُ - اِرْجِعْ', exArab: 'أَرْجِعُ إِلَى الْبَيْتِ مَسَاءً', exId: 'Saya pulang ke rumah pada sore hari.' },
+      { id: 'b57', arab: 'جَلَسَ', latin: 'Jalasa', meaning: 'Duduk', category: 'Sehari-hari', type: "Fi'il", root: 'ج-ل-س', plural: 'يَجْلِسُ - اِجْلِسْ', exArab: 'اِجْلِسْ هُنَا مِنْ فَضْلِكَ', exId: 'Silakan duduk di sini.' },
+      { id: 'b58', arab: 'وَقَفَ', latin: 'Waqafa', meaning: 'Berdiri / Berhenti', category: 'Sehari-hari', type: "Fi'il", root: 'و-ق-ف', plural: 'يَقِفُ - قِفْ', exArab: 'قِفْ أَمَامَ الْفَصْلِ', exId: 'Berdirilah di depan kelas.' },
+      { id: 'b59', arab: 'أَكَلَ', latin: 'Akala', meaning: 'Makan', category: 'Sehari-hari', type: "Fi'il", root: 'أ-ك-ل', plural: 'يَأْكُلُ - كُلْ', exArab: 'آكُلُ الرُّزَّ مَعَ السَّمَكِ', exId: 'Saya makan nasi dengan ikan.' },
+      { id: 'b60', arab: 'شَرِبَ', latin: 'Syariba', meaning: 'Minum', category: 'Sehari-hari', type: "Fi'il", root: 'ش-ر-ب', plural: 'يَشْرَبُ - اِشْرَبْ', exArab: 'أَشْرَبُ الْمَاءَ النَّقِيَّ', exId: 'Saya minum air yang bersih.' },
+      { id: 'b61', arab: 'تَعَلَّمَ', latin: "Ta'allama", meaning: 'Belajar', category: 'Sehari-hari', type: "Fi'il", root: 'ع-ل-م', plural: 'يَتَعَلَّمُ - تَعَلَّمْ', exArab: 'نَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ', exId: 'Kami belajar bahasa Arab.' },
+      { id: 'b62', arab: 'فَهِمَ', latin: 'Fahima', meaning: 'Memahami / Mengerti', category: 'Sehari-hari', type: "Fi'il", root: 'ف-ه-م', plural: 'يَفْهَمُ - اِفْهَمْ', exArab: 'هَلْ فَهِمْتَ الدَّرْسَ؟', exId: 'Apakah kamu sudah memahami pelajaran?' },
+      { id: 'b63', arab: 'فَتَحَ', latin: 'Fataha', meaning: 'Membuka', category: 'Sehari-hari', type: "Fi'il", root: 'ف-ت-ح', plural: 'يَفْتَحُ - اِفْتَحْ', exArab: 'اِفْتَحِ الْبَابَ مِنْ فَضْلِكَ', exId: 'Tolong bukakan pintunya.' },
+      { id: 'b64', arab: 'أَغْلَقَ', latin: 'Aghlaqa', meaning: 'Menutup', category: 'Sehari-hari', type: "Fi'il", root: 'غ-ل-ق', plural: 'يُغْلِقُ - أَغْلِقْ', exArab: 'أَغْلِقِ النَّافِذَةَ', exId: 'Tutuplah jendela itu.' },
+      { id: 'b65', arab: 'نَامَ', latin: 'Naama', meaning: 'Tidur', category: 'Sehari-hari', type: "Fi'il", root: 'ن-و-م', plural: 'يَنَامُ - نَمْ', exArab: 'أَنَامُ مُبَكِّرًا', exId: 'Saya tidur lebih awal.' },
+      { id: 'b66', arab: 'سَمِعَ', latin: "Sami'a", meaning: 'Mendengar', category: 'Sehari-hari', type: "Fi'il", root: 'س-م-ع', plural: 'يَسْمَعُ - اِسْمَعْ', exArab: 'اِسْمَعْ كَلَامَ أُسْتَاذِكَ', exId: 'Dengarkan perkataan gurumu.' },
+      { id: 'b67', arab: 'نَظَرَ', latin: 'Nazhara', meaning: 'Melihat', category: 'Sehari-hari', type: "Fi'il", root: 'ن-ظ-ر', plural: 'يَنْظُرُ - اُنْظُرْ', exArab: 'اُنْظُرْ إِلَى السَّمَاءِ', exId: 'Lihatlah ke langit.' },
+      { id: 'b68', arab: 'تَكَلَّمَ', latin: 'Takallama', meaning: 'Berbicara', category: 'Sehari-hari', type: "Fi'il", root: 'ك-ل-م', plural: 'يَتَكَلَّمُ - تَكَلَّمْ', exArab: 'تَكَلَّمْ بِالْعَرَبِيَّةِ', exId: 'Berbicaralah dengan bahasa Arab.' },
+      { id: 'b69', arab: 'غَسَلَ', latin: 'Ghasala', meaning: 'Mencuci', category: 'Sehari-hari', type: "Fi'il", root: 'غ-س-ل', plural: 'يَغْسِلُ - اِغْسِلْ', exArab: 'اِغْسِلْ يَدَيْكَ بِالصَّابُوْنِ', exId: 'Cucilah kedua tanganmu dengan sabun.' },
+      { id: 'b70', arab: 'شُكْرًا', latin: 'Syukran', meaning: 'Terima kasih', category: 'Sehari-hari', type: 'Harf', root: 'ش-ك-ر', plural: 'جواب: عَفْوًا', exArab: 'شُكْرًا عَلَى مُسَاعَدَتِكَ', exId: 'Terima kasih atas bantuanmu.' },
+      { id: 'b71', arab: 'عَفْوًا', latin: "'Afwan", meaning: 'Sama-sama / Maaf', category: 'Sehari-hari', type: 'Harf', root: 'ع-ف-و', plural: '-', exArab: 'عَفْوًا، تَأَخَّرْتُ قَلِيْلًا', exId: 'Maaf, saya agak terlambat.' },
+      { id: 'b72', arab: 'نَعَمْ', latin: "Na'am", meaning: 'Ya / Benar', category: 'Sehari-hari', type: 'Harf', root: '-', plural: '-', exArab: 'نَعَمْ، أَنَا مُسْتَعِدٌّ', exId: 'Ya, saya sudah siap.' },
+      { id: 'b73', arab: 'لَا', latin: 'Laa', meaning: 'Tidak / Bukan', category: 'Sehari-hari', type: 'Harf', root: '-', plural: '-', exArab: 'لَا أَعْرِفُ', exId: 'Saya tidak tahu.' },
+      { id: 'b74', arab: 'مِنْ فَضْلِكَ', latin: 'Min fadhlika', meaning: 'Tolong / Silakan', category: 'Sehari-hari', type: 'Harf', root: '-', plural: '-', exArab: 'أَعْطِنِي الْمَاءَ مِنْ فَضْلِكَ', exId: 'Tolong berikan saya air.' },
+      { id: 'b75', arab: 'كَيْفَ حَالُكَ؟', latin: 'Kaifa haaluka?', meaning: 'Bagaimana kabarmu?', category: 'Sehari-hari', type: 'Harf', root: '-', plural: 'جواب: بِخَيْرٍ', exArab: 'كَيْفَ حَالُكَ الْيَوْمَ؟', exId: 'Bagaimana kabarmu hari ini?' },
+      { id: 'b76', arab: 'فِيْ', latin: 'Fii', meaning: 'Di / Di dalam', category: 'Sehari-hari', type: 'Harf', root: '-', plural: '-', exArab: 'الْكِتَابُ فِي الْفَصْلِ', exId: 'Buku itu di dalam kelas.' },
+
+      // --- Alam & Hewan (14) ---
+      { id: 'b77', arab: 'شَمْسٌ', latin: 'Syamsun', meaning: 'Matahari', category: 'Alam & Hewan', type: 'Isim', root: 'ش-م-س', plural: 'ج: شُمُوْسٌ', exArab: 'الشَّمْسُ سَاطِعَةٌ', exId: 'Matahari bersinar terang.' },
+      { id: 'b78', arab: 'قَمَرٌ', latin: 'Qamarun', meaning: 'Bulan', category: 'Alam & Hewan', type: 'Isim', root: 'ق-م-ر', plural: 'ج: أَقْمَارٌ', exArab: 'الْقَمَرُ مُنِيْرٌ فِي اللَّيْلِ', exId: 'Bulan bersinar di malam hari.' },
+      { id: 'b79', arab: 'سَمَاءٌ', latin: "Samaa'un", meaning: 'Langit', category: 'Alam & Hewan', type: 'Isim', root: 'س-م-و', plural: 'ج: سَمَاوَاتٌ', exArab: 'السَّمَاءُ زَرْقَاءُ', exId: 'Langit itu berwarna biru.' },
+      { id: 'b80', arab: 'أَرْضٌ', latin: 'Ardhun', meaning: 'Bumi / Tanah', category: 'Alam & Hewan', type: 'Isim', root: 'أ-ر-ض', plural: 'ج: أَرَاضٍ', exArab: 'الْأَرْضُ وَاسِعَةٌ', exId: 'Bumi ini luas.' },
+      { id: 'b81', arab: 'مَطَرٌ', latin: 'Matharun', meaning: 'Hujan', category: 'Alam & Hewan', type: 'Isim', root: 'م-ط-ر', plural: 'ج: أَمْطَارٌ', exArab: 'نَزَلَ الْمَطَرُ غَزِيْرًا', exId: 'Hujan turun dengan deras.' },
+      { id: 'b82', arab: 'بَحْرٌ', latin: 'Bahrun', meaning: 'Laut', category: 'Alam & Hewan', type: 'Isim', root: 'ب-ح-ر', plural: 'ج: بِحَارٌ', exArab: 'الْبَحْرُ عَمِيْقٌ', exId: 'Laut itu dalam.' },
+      { id: 'b83', arab: 'نَهْرٌ', latin: 'Nahrun', meaning: 'Sungai', category: 'Alam & Hewan', type: 'Isim', root: 'ن-ه-ر', plural: 'ج: أَنْهَارٌ', exArab: 'النَّهْرُ طَوِيْلٌ', exId: 'Sungai itu panjang.' },
+      { id: 'b84', arab: 'جَبَلٌ', latin: 'Jabalun', meaning: 'Gunung', category: 'Alam & Hewan', type: 'Isim', root: 'ج-ب-ل', plural: 'ج: جِبَالٌ', exArab: 'الْجَبَلُ مُرْتَفِعٌ', exId: 'Gunung itu tinggi.' },
+      { id: 'b85', arab: 'شَجَرَةٌ', latin: 'Syajaratun', meaning: 'Pohon', category: 'Alam & Hewan', type: 'Isim', root: 'ش-ج-ر', plural: 'ج: أَشْجَارٌ', exArab: 'الشَّجَرَةُ مُثْمِرَةٌ', exId: 'Pohon itu berbuah.' },
+      { id: 'b86', arab: 'قِطٌّ', latin: 'Qiththun', meaning: 'Kucing', category: 'Alam & Hewan', type: 'Isim', root: '-', plural: 'ج: قِطَطٌ', exArab: 'الْقِطُّ صَغِيْرٌ وَجَمِيْلٌ', exId: 'Kucing itu kecil dan lucu.' },
+      { id: 'b87', arab: 'سَمَكٌ', latin: 'Samakun', meaning: 'Ikan', category: 'Alam & Hewan', type: 'Isim', root: 'س-م-ك', plural: 'ج: أَسْمَاكٌ', exArab: 'السَّمَكُ يَعِيْشُ فِي الْمَاءِ', exId: 'Ikan hidup di dalam air.' },
+      { id: 'b88', arab: 'طَائِرٌ', latin: "Thaa'irun", meaning: 'Burung', category: 'Alam & Hewan', type: 'Isim', root: 'ط-ي-ر', plural: 'ج: طُيُوْرٌ', exArab: 'الطَّائِرُ يَطِيْرُ فِي الْجَوِّ', exId: 'Burung terbang di udara.' },
+      { id: 'b89', arab: 'حِصَانٌ', latin: 'Hishaanun', meaning: 'Kuda', category: 'Alam & Hewan', type: 'Isim', root: 'ح-ص-ن', plural: 'ج: أَحْصِنَةٌ', exArab: 'الْحِصَانُ سَرِيْعٌ', exId: 'Kuda itu cepat.' },
+      { id: 'b90', arab: 'بَقَرَةٌ', latin: 'Baqaratun', meaning: 'Sapi', category: 'Alam & Hewan', type: 'Isim', root: 'ب-ق-ر', plural: 'ج: بَقَرَاتٌ', exArab: 'الْبَقَرَةُ تَأْكُلُ الْعُشْبَ', exId: 'Sapi itu makan rumput.' },
+
+      // --- Makanan & Minuman (14) ---
+      { id: 'b91', arab: 'مَاءٌ', latin: "Maa'un", meaning: 'Air', category: 'Makanan & Minuman', type: 'Isim', root: 'م-و-ه', plural: 'ج: مِيَاهٌ', exArab: 'الْمَاءُ بَارِدٌ', exId: 'Air itu dingin.' },
+      { id: 'b92', arab: 'طَعَامٌ', latin: "Tha'aamun", meaning: 'Makanan', category: 'Makanan & Minuman', type: 'Isim', root: 'ط-ع-م', plural: 'ج: أَطْعِمَةٌ', exArab: 'الطَّعَامُ لَذِيْذٌ', exId: 'Makanan itu lezat.' },
+      { id: 'b93', arab: 'رُزٌّ', latin: 'Ruzzun', meaning: 'Nasi / Beras', category: 'Makanan & Minuman', type: 'Isim', root: '-', plural: '-', exArab: 'نَأْكُلُ الرُّزَّ كُلَّ يَوْمٍ', exId: 'Kami makan nasi setiap hari.' },
+      { id: 'b94', arab: 'خُبْزٌ', latin: 'Khubzun', meaning: 'Roti', category: 'Makanan & Minuman', type: 'Isim', root: 'خ-ب-ز', plural: '-', exArab: 'أَشْتَرِي الْخُبْزَ الطَّازَجَ', exId: 'Saya membeli roti segar.' },
+      { id: 'b95', arab: 'لَحْمٌ', latin: 'Lahmun', meaning: 'Daging', category: 'Makanan & Minuman', type: 'Isim', root: 'ل-ح-م', plural: 'ج: لُحُوْمٌ', exArab: 'لَحْمُ الدَّجَاجِ لَذِيْذٌ', exId: 'Daging ayam itu lezat.' },
+      { id: 'b96', arab: 'حَلِيْبٌ', latin: 'Haliibun', meaning: 'Susu', category: 'Makanan & Minuman', type: 'Isim', root: 'ح-ل-ب', plural: '-', exArab: 'أَشْرَبُ الْحَلِيْبَ صَبَاحًا', exId: 'Saya minum susu pada pagi hari.' },
+      { id: 'b97', arab: 'شَايٌ', latin: 'Syaayun', meaning: 'Teh', category: 'Makanan & Minuman', type: 'Isim', root: '-', plural: '-', exArab: 'الشَّايُ سَاخِنٌ', exId: 'Teh itu panas.' },
+      { id: 'b98', arab: 'قَهْوَةٌ', latin: 'Qahwatun', meaning: 'Kopi', category: 'Makanan & Minuman', type: 'Isim', root: 'ق-ه-و', plural: '-', exArab: 'أَبِيْ يَشْرَبُ الْقَهْوَةَ', exId: 'Ayahku minum kopi.' },
+      { id: 'b99', arab: 'سُكَّرٌ', latin: 'Sukkarun', meaning: 'Gula', category: 'Makanan & Minuman', type: 'Isim', root: '-', plural: '-', exArab: 'السُّكَّرُ حُلْوٌ', exId: 'Gula itu manis.' },
+      { id: 'b100', arab: 'مِلْحٌ', latin: 'Milhun', meaning: 'Garam', category: 'Makanan & Minuman', type: 'Isim', root: 'م-ل-ح', plural: '-', exArab: 'الْمِلْحُ مَالِحٌ', exId: 'Garam itu asin.' },
+      { id: 'b101', arab: 'فَاكِهَةٌ', latin: 'Faakihatun', meaning: 'Buah-buahan', category: 'Makanan & Minuman', type: 'Isim', root: 'ف-ك-ه', plural: 'ج: فَوَاكِهُ', exArab: 'أُحِبُّ الْفَوَاكِهَ', exId: 'Saya suka buah-buahan.' },
+      { id: 'b102', arab: 'تَمْرٌ', latin: 'Tamrun', meaning: 'Kurma', category: 'Makanan & Minuman', type: 'Isim', root: 'ت-م-ر', plural: 'ج: تُمُوْرٌ', exArab: 'أُفْطِرُ عَلَى التَّمْرِ', exId: 'Saya berbuka puasa dengan kurma.' },
+      { id: 'b103', arab: 'مَوْزٌ', latin: 'Mauzun', meaning: 'Pisang', category: 'Makanan & Minuman', type: 'Isim', root: '-', plural: '-', exArab: 'لَوْنُ الْمَوْزِ أَصْفَرُ', exId: 'Warna pisang adalah kuning.' },
+      { id: 'b104', arab: 'تُفَّاحٌ', latin: 'Tuffaahun', meaning: 'Apel', category: 'Makanan & Minuman', type: 'Isim', root: '-', plural: '-', exArab: 'التُّفَّاحُ أَحْمَرُ', exId: 'Apel itu merah.' },
+
+      // --- Waktu & Angka (14) ---
+      { id: 'b105', arab: 'يَوْمٌ', latin: 'Yaumun', meaning: 'Hari', category: 'Waktu & Angka', type: 'Isim', root: 'ي-و-م', plural: 'ج: أَيَّامٌ', exArab: 'الْيَوْمَ يَوْمُ الْجُمُعَةِ', exId: 'Hari ini adalah hari Jumat.' },
+      { id: 'b106', arab: 'صَبَاحٌ', latin: 'Shabaahun', meaning: 'Pagi', category: 'Waktu & Angka', type: 'Isim', root: 'ص-ب-ح', plural: '-', exArab: 'صَبَاحَ الْخَيْرِ', exId: 'Selamat pagi.' },
+      { id: 'b107', arab: 'مَسَاءٌ', latin: "Masaa'un", meaning: 'Sore / Petang', category: 'Waktu & Angka', type: 'Isim', root: 'م-س-و', plural: '-', exArab: 'مَسَاءَ الْخَيْرِ', exId: 'Selamat sore.' },
+      { id: 'b108', arab: 'لَيْلٌ', latin: 'Lailun', meaning: 'Malam', category: 'Waktu & Angka', type: 'Isim', root: 'ل-ي-ل', plural: 'ج: لَيَالٍ', exArab: 'أَدْرُسُ فِي اللَّيْلِ', exId: 'Saya belajar di malam hari.' },
+      { id: 'b109', arab: 'غَدًا', latin: 'Ghadan', meaning: 'Besok', category: 'Waktu & Angka', type: 'Isim', root: 'غ-د-و', plural: '-', exArab: 'سَأُسَافِرُ غَدًا', exId: 'Saya akan bepergian besok.' },
+      { id: 'b110', arab: 'أَمْسِ', latin: 'Amsi', meaning: 'Kemarin', category: 'Waktu & Angka', type: 'Isim', root: '-', plural: '-', exArab: 'أَمْطَرَتِ السَّمَاءُ أَمْسِ', exId: 'Kemarin turun hujan.' },
+      { id: 'b111', arab: 'سَاعَةٌ', latin: "Saa'atun", meaning: 'Jam / Waktu', category: 'Waktu & Angka', type: 'Isim', root: 'س-و-ع', plural: 'ج: سَاعَاتٌ', exArab: 'كَمِ السَّاعَةُ الْآنَ؟', exId: 'Jam berapa sekarang?' },
+      { id: 'b112', arab: 'أُسْبُوْعٌ', latin: "Usbuu'un", meaning: 'Minggu / Pekan', category: 'Waktu & Angka', type: 'Isim', root: 'س-ب-ع', plural: 'ج: أَسَابِيْعُ', exArab: 'فِي الْأُسْبُوْعِ سَبْعَةُ أَيَّامٍ', exId: 'Dalam seminggu ada tujuh hari.' },
+      { id: 'b113', arab: 'وَاحِدٌ', latin: 'Waahidun', meaning: 'Satu (1)', category: 'Waktu & Angka', type: 'Isim', root: 'و-ح-د', plural: '-', exArab: 'لِيْ قَلَمٌ وَاحِدٌ', exId: 'Saya punya satu pena.' },
+      { id: 'b114', arab: 'اِثْنَانِ', latin: 'Itsnaani', meaning: 'Dua (2)', category: 'Waktu & Angka', type: 'Isim', root: 'ث-ن-ي', plural: '-', exArab: 'عِنْدِيْ كِتَابَانِ اِثْنَانِ', exId: 'Saya mempunyai dua buku.' },
+      { id: 'b115', arab: 'ثَلَاثَةٌ', latin: 'Tsalaatsatun', meaning: 'Tiga (3)', category: 'Waktu & Angka', type: 'Isim', root: 'ث-ل-ث', plural: '-', exArab: 'ثَلَاثَةُ أَيَّامٍ', exId: 'Tiga hari.' },
+      { id: 'b116', arab: 'أَرْبَعَةٌ', latin: "Arba'atun", meaning: 'Empat (4)', category: 'Waktu & Angka', type: 'Isim', root: 'ر-ب-ع', plural: '-', exArab: 'أَرْبَعُ رَكَعَاتٍ', exId: 'Empat rakaat.' },
+      { id: 'b117', arab: 'خَمْسَةٌ', latin: 'Khamsatun', meaning: 'Lima (5)', category: 'Waktu & Angka', type: 'Isim', root: 'خ-م-س', plural: '-', exArab: 'الصَّلَوَاتُ الْخَمْسُ', exId: 'Shalat lima waktu.' },
+      { id: 'b118', arab: 'عَشَرَةٌ', latin: "'Asyaratun", meaning: 'Sepuluh (10)', category: 'Waktu & Angka', type: 'Isim', root: 'ع-ش-ر', plural: '-', exArab: 'عَشَرَةُ طُلَّابٍ', exId: 'Sepuluh orang siswa.' },
+
+      // --- Sifat & Perasaan (12) ---
+      { id: 'b119', arab: 'جَمِيْلٌ', latin: 'Jamiilun', meaning: 'Indah / Bagus', category: 'Sifat & Perasaan', type: 'Isim', root: 'ج-م-ل', plural: 'مؤنث: جَمِيْلَةٌ', exArab: 'الْمَنْظَرُ جَمِيْلٌ جِدًّا', exId: 'Pemandangannya sangat indah.' },
+      { id: 'b120', arab: 'كَبِيْرٌ', latin: 'Kabiirun', meaning: 'Besar', category: 'Sifat & Perasaan', type: 'Isim', root: 'ك-ب-ر', plural: 'ج: كِبَارٌ', exArab: 'الْمَسْجِدُ كَبِيْرٌ', exId: 'Masjid itu besar.' },
+      { id: 'b121', arab: 'صَغِيْرٌ', latin: 'Shaghiirun', meaning: 'Kecil', category: 'Sifat & Perasaan', type: 'Isim', root: 'ص-غ-ر', plural: 'ج: صِغَارٌ', exArab: 'الْقِطُّ صَغِيْرٌ', exId: 'Kucing itu kecil.' },
+      { id: 'b122', arab: 'جَدِيْدٌ', latin: 'Jadiidun', meaning: 'Baru', category: 'Sifat & Perasaan', type: 'Isim', root: 'ج-د-د', plural: 'ج: جُدُدٌ', exArab: 'لَدَيَّ حِذَاءٌ جَدِيْدٌ', exId: 'Saya mempunyai sepatu baru.' },
+      { id: 'b123', arab: 'قَدِيْمٌ', latin: 'Qadiimun', meaning: 'Lama / Tua', category: 'Sifat & Perasaan', type: 'Isim', root: 'ق-د-م', plural: 'ج: قُدَمَاءُ', exArab: 'هٰذَا بَيْتٌ قَدِيْمٌ', exId: 'Ini adalah rumah lama.' },
+      { id: 'b124', arab: 'سَهْلٌ', latin: 'Sahlun', meaning: 'Mudah', category: 'Sifat & Perasaan', type: 'Isim', root: 'س-ه-ل', plural: 'مؤنث: سَهْلَةٌ', exArab: 'الِامْتِحَانُ سَهْلٌ', exId: 'Ujian itu mudah.' },
+      { id: 'b125', arab: 'صَعْبٌ', latin: "Sha'bun", meaning: 'Sulit', category: 'Sifat & Perasaan', type: 'Isim', root: 'ص-ع-ب', plural: 'مؤنث: صَعْبَةٌ', exArab: 'السُّؤَالُ صَعْبٌ', exId: 'Pertanyaan itu sulit.' },
+      { id: 'b126', arab: 'نَظِيْفٌ', latin: 'Nazhiifun', meaning: 'Bersih', category: 'Sifat & Perasaan', type: 'Isim', root: 'ن-ظ-ف', plural: 'مؤنث: نَظِيْفَةٌ', exArab: 'الثَّوْبُ نَظِيْفٌ', exId: 'Baju itu bersih.' },
+      { id: 'b127', arab: 'سَعِيْدٌ', latin: "Sa'iidun", meaning: 'Bahagia / Senang', category: 'Sifat & Perasaan', type: 'Isim', root: 'س-ع-د', plural: 'ج: سُعَدَاءُ', exArab: 'أَنَا سَعِيْدٌ بِلِقَائِكَ', exId: 'Saya senang bertemu denganmu.' },
+      { id: 'b128', arab: 'حَزِيْنٌ', latin: 'Haziinun', meaning: 'Sedih', category: 'Sifat & Perasaan', type: 'Isim', root: 'ح-ز-ن', plural: 'ج: حَزَانَى', exArab: 'لَا تَكُنْ حَزِيْنًا', exId: 'Janganlah bersedih.' },
+      { id: 'b129', arab: 'جَوْعَانُ', latin: "Jau'aanu", meaning: 'Lapar', category: 'Sifat & Perasaan', type: 'Isim', root: 'ج-و-ع', plural: '-', exArab: 'أَنَا جَوْعَانُ جِدًّا', exId: 'Saya sangat lapar.' },
+      { id: 'b130', arab: 'عَطْشَانُ', latin: "'Athsyaanu", meaning: 'Haus', category: 'Sifat & Perasaan', type: 'Isim', root: 'ع-ط-ش', plural: '-', exArab: 'الْوَلَدُ عَطْشَانُ', exId: 'Anak itu haus.' },
+
+      // --- Pekerjaan (10) ---
+      { id: 'b131', arab: 'طَبِيْبٌ', latin: 'Thabiibun', meaning: 'Dokter', category: 'Pekerjaan', type: 'Isim', root: 'ط-ب-ب', plural: 'ج: أَطِبَّاءُ', exArab: 'الطَّبِيْبُ يُعَالِجُ الْمَرِيْضَ', exId: 'Dokter mengobati pasien.' },
+      { id: 'b132', arab: 'مُهَنْدِسٌ', latin: 'Muhandisun', meaning: 'Insinyur / Arsitek', category: 'Pekerjaan', type: 'Isim', root: 'ه-ن-د-س', plural: 'ج: مُهَنْدِسُوْنَ', exArab: 'هُوَ مُهَنْدِسٌ مَاهِرٌ', exId: 'Dia insinyur yang handal.' },
+      { id: 'b133', arab: 'فَلَّاحٌ', latin: 'Fallaahun', meaning: 'Petani', category: 'Pekerjaan', type: 'Isim', root: 'ف-ل-ح', plural: 'ج: فَلَّاحُوْنَ', exArab: 'الْفَلَّاحُ يَزْرَعُ الرُّزَّ', exId: 'Petani menanam padi.' },
+      { id: 'b134', arab: 'تَاجِرٌ', latin: 'Taajirun', meaning: 'Pedagang', category: 'Pekerjaan', type: 'Isim', root: 'ت-ج-ر', plural: 'ج: تُجَّارٌ', exArab: 'التَّاجِرُ الْأَمِيْنُ مَحْبُوْبٌ', exId: 'Pedagang yang jujur dicintai.' },
+      { id: 'b135', arab: 'شُرْطِيٌّ', latin: 'Syurthiyyun', meaning: 'Polisi', category: 'Pekerjaan', type: 'Isim', root: 'ش-ر-ط', plural: 'ج: شُرَطِيُّوْنَ', exArab: 'الشُّرْطِيُّ يُنَظِّمُ الْمُرُوْرَ', exId: 'Polisi mengatur lalu lintas.' },
+      { id: 'b136', arab: 'مُمَرِّضَةٌ', latin: 'Mumarridhatun', meaning: 'Perawat (pr)', category: 'Pekerjaan', type: 'Isim', root: 'م-ر-ض', plural: 'ج: مُمَرِّضَاتٌ', exArab: 'الْمُمَرِّضَةُ تُسَاعِدُ الطَّبِيْبَ', exId: 'Perawat membantu dokter.' },
+      { id: 'b137', arab: 'سَائِقٌ', latin: "Saa'iqun", meaning: 'Sopir / Pengemudi', category: 'Pekerjaan', type: 'Isim', root: 'س-و-ق', plural: 'ج: سَائِقُوْنَ', exArab: 'السَّائِقُ يَقُوْدُ الْحَافِلَةَ', exId: 'Sopir mengemudikan bus.' },
+      { id: 'b138', arab: 'طَيَّارٌ', latin: 'Thayyaarun', meaning: 'Pilot', category: 'Pekerjaan', type: 'Isim', root: 'ط-ي-ر', plural: 'ج: طَيَّارُوْنَ', exArab: 'الطَّيَّارُ فِي الْمَطَارِ', exId: 'Pilot itu berada di bandara.' },
+      { id: 'b139', arab: 'خَيَّاطٌ', latin: 'Khayyaathun', meaning: 'Penjahit', category: 'Pekerjaan', type: 'Isim', root: 'خ-ي-ط', plural: 'ج: خَيَّاطُوْنَ', exArab: 'الْخَيَّاطُ يَخِيْطُ الثَّوْبَ', exId: 'Penjahit menjahit baju.' },
+      { id: 'b140', arab: 'مُوَظَّفٌ', latin: 'Muwazhzhafun', meaning: 'Pegawai / Karyawan', category: 'Pekerjaan', type: 'Isim', root: 'و-ظ-ف', plural: 'ج: مُوَظَّفُوْنَ', exArab: 'الْمُوَظَّفُ فِي الْإِدَارَةِ', exId: 'Pegawai itu berada di kantor administrasi.' },
+
+      // --- Perjalanan & Tempat (10) ---
+      { id: 'b141', arab: 'سُوْقٌ', latin: 'Suuqun', meaning: 'Pasar', category: 'Perjalanan & Tempat', type: 'Isim', root: 'س-و-ق', plural: 'ج: أَسْوَاقٌ', exArab: 'السُّوْقُ مُزْدَحِمٌ', exId: 'Pasar itu ramai.' },
+      { id: 'b142', arab: 'مُسْتَشْفًى', latin: 'Mustasyfa', meaning: 'Rumah sakit', category: 'Perjalanan & Tempat', type: 'Isim', root: 'ش-ف-ي', plural: 'ج: مُسْتَشْفَيَاتٌ', exArab: 'الْمَرِيْضُ فِي الْمُسْتَشْفَى', exId: 'Pasien itu di rumah sakit.' },
+      { id: 'b143', arab: 'مَطَارٌ', latin: 'Mathaarun', meaning: 'Bandara', category: 'Perjalanan & Tempat', type: 'Isim', root: 'ط-ي-ر', plural: 'ج: مَطَارَاتٌ', exArab: 'نَصِلُ إِلَى الْمَطَارِ', exId: 'Kami tiba di bandara.' },
+      { id: 'b144', arab: 'مَحَطَّةٌ', latin: 'Mahaththatun', meaning: 'Stasiun / Terminal', category: 'Perjalanan & Tempat', type: 'Isim', root: 'ح-ط-ط', plural: 'ج: مَحَطَّاتٌ', exArab: 'الْمَحَطَّةُ قَرِيْبَةٌ', exId: 'Stasiun itu dekat.' },
+      { id: 'b145', arab: 'فُنْدُقٌ', latin: 'Funduqun', meaning: 'Hotel', category: 'Perjalanan & Tempat', type: 'Isim', root: '-', plural: 'ج: فَنَادِقُ', exArab: 'نَزَلْنَا فِي الْفُنْدُقِ', exId: 'Kami menginap di hotel.' },
+      { id: 'b146', arab: 'مَطْعَمٌ', latin: "Math'amun", meaning: 'Restoran / Rumah makan', category: 'Perjalanan & Tempat', type: 'Isim', root: 'ط-ع-م', plural: 'ج: مَطَاعِمُ', exArab: 'نَأْكُلُ فِي الْمَطْعَمِ', exId: 'Kami makan di restoran.' },
+      { id: 'b147', arab: 'سَيَّارَةٌ', latin: 'Sayyaaratun', meaning: 'Mobil', category: 'Perjalanan & Tempat', type: 'Isim', root: 'س-ي-ر', plural: 'ج: سَيَّارَاتٌ', exArab: 'سَيَّارَةُ أَبِيْ جَدِيْدَةٌ', exId: 'Mobil ayahku baru.' },
+      { id: 'b148', arab: 'طَائِرَةٌ', latin: "Thaa'iratun", meaning: 'Pesawat terbang', category: 'Perjalanan & Tempat', type: 'Isim', root: 'ط-ي-ر', plural: 'ج: طَائِرَاتٌ', exArab: 'الطَّائِرَةُ أَسْرَعُ مِنَ السَّفِيْنَةِ', exId: 'Pesawat lebih cepat daripada kapal.' },
+      { id: 'b149', arab: 'شَارِعٌ', latin: "Syaari'un", meaning: 'Jalan raya', category: 'Perjalanan & Tempat', type: 'Isim', root: 'ش-ر-ع', plural: 'ج: شَوَارِعُ', exArab: 'الشَّارِعُ وَاسِعٌ', exId: 'Jalan itu lebar.' },
+      { id: 'b150', arab: 'مَدِيْنَةٌ', latin: 'Madiinatun', meaning: 'Kota', category: 'Perjalanan & Tempat', type: 'Isim', root: 'م-د-ن', plural: 'ج: مُدُنٌ', exArab: 'جَاكَرْتَا مَدِيْنَةٌ كَبِيْرَةٌ', exId: 'Jakarta adalah kota besar.' }
+    ];
+
+    const CATEGORIES = [
+      'Semua',
+      'Sekolah/Madrasah',
+      'Rumah & Keluarga',
+      'Ibadah & Agama',
+      'Sehari-hari',
+      'Alam & Hewan',
+      'Makanan & Minuman',
+      'Waktu & Angka',
+      'Sifat & Perasaan',
+      'Pekerjaan',
+      'Perjalanan & Tempat'
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      FAVS: 'kamus_arab_id_favs',
+      CUSTOM: 'kamus_arab_id_custom',
+      THEME: 'kamus_arab_id_theme',
+      ARAB_SIZE: 'kamus_arab_id_arab_size',
+      API_KEY: 'kamus_arab_id_gemini_key'
+    };
+
+    let favorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS) || '[]');
+    let customWords = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM) || '[]');
+    let selectedCategory = 'Semua';
+    let selectedType = 'Semua';
+    let searchQuery = '';
+
+    // State Quiz
+    let quizCurrent = null;
+    let quizScore = 0;
+    let quizNumber = 1;
+    let quizAnswered = false;
+
+    function getAllWords() {
+      return [...customWords, ...BASE_DICTIONARY];
+    }
+
+    // Fungsi menghapus harakat (tashkeel) agar pencarian Arab akurat tanpa harakat
+    function stripHarakat(text) {
+      if (!text) return '';
+      return text
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .trim()
+        .toLowerCase();
+    }
+
+    // Toast Notifikasi
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2200);
+    }
+
+    // Pelafalan Audio (Web Speech API)
+    function speakArabic(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser tidak mendukung fitur suara.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ar-SA';
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+      showToast('Memutar pelafalan...');
+    }
+
+    // Salin ke Clipboard (aman di iFrame)
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Disalin: ${text}`);
+      } catch (err) {
+        showToast('Gagal menyalin teks.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Toggle Favorit
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+        showToast('Dihapus dari favorit.');
+      } else {
+        favorites.push(id);
+        showToast('Ditambahkan ke favorit!');
+      }
+      localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(favorites));
+      updateFavBadge();
+      renderDictionary();
+      renderFavorites();
+    }
+
+    function updateFavBadge() {
+      document.getElementById('favCountBadge').textContent = favorites.length;
+    }
+
+    // =========================================================================
+    // 3. RENDER KARTU KOSAKATA
+    // =========================================================================
+    function createWordCard(word, isCustomList = false, isOnlinePreview = false) {
+      const isFav = favorites.includes(word.id);
+      const typeColor =
+        word.type === "Fi'il"
+          ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300'
+          : word.type === 'Harf' || word.type === 'Huruf'
+          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+
+      const card = document.createElement('div');
+      card.className = `bg-white dark:bg-stone-900 rounded-2xl border ${isOnlinePreview ? 'border-amber-400 dark:border-amber-500 ring-2 ring-amber-400/20' : 'border-stone-200 dark:border-stone-800'} p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-700 transition flex flex-col justify-between gap-3`;
+
+      const exampleHTML = word.exArab
+        ? `
+        <div class="mt-2 pt-3 border-t border-stone-100 dark:border-stone-800 space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-arabic arab-sentence text-emerald-900 dark:text-emerald-200 text-right flex-1 leading-relaxed" dir="rtl">${word.exArab}</p>
+            <button class="btn-speak-ex shrink-0 w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs transition" title="Putar contoh kalimat">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 italic">${word.exId || ''}</p>
+        </div>`
+        : '';
+
+      const rootBadge = word.root && word.root !== '-'
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[11px] text-stone-600 dark:text-stone-300">Asal Kata: <span class="font-arabic text-sm leading-none">${word.root}</span></span>`
+        : '';
+
+      const wazanBadge = word.wazan && word.wazan !== '-'
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-800 dark:text-emerald-300">Timbangan (Wazan): <span class="font-arabic text-sm leading-none">${word.wazan}</span></span>`
+        : '';
+
+      const kalamDetail = word.kalamType && word.kalamType !== '-'
+        ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">${word.kalamType}</span>`
+        : '';
+
+      card.innerHTML = `
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${isOnlinePreview ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-white"><i class="fa-solid fa-globe mr-1"></i>Hasil Al-Munjid</span>' : ''}
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${typeColor}">${word.type}</span>
+              ${kalamDetail}
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">${word.category}</span>
+              ${word.isCustom && !isOnlinePreview ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">Lokal/Online</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button class="btn-speak w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-sm transition" title="Dengarkan">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+              <button class="btn-copy w-8 h-8 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 flex items-center justify-center text-sm transition" title="Salin teks Arab">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+              ${!isOnlinePreview ? `
+                <button class="btn-fav w-8 h-8 rounded-lg ${isFav ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-500' : 'bg-stone-100 dark:bg-stone-800 text-stone-400 hover:text-amber-500'} flex items-center justify-center text-sm transition" title="Favorit">
+                  <i class="fa-${isFav ? 'solid' : 'regular'} fa-star"></i>
+                </button>` : ''}
+              ${isCustomList ? `
+                <button class="btn-delete w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-500 hover:bg-red-100 flex items-center justify-center text-sm transition" title="Hapus kata">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>` : ''}
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-3 flex-wrap mt-2">
+            <div class="min-w-0">
+              <h3 class="text-base sm:text-lg font-bold text-stone-900 dark:text-white">${word.meaning}</h3>
+              <p class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-medium">${word.latin}</p>
+              <div class="flex items-center gap-2 flex-wrap mt-1.5">
+                ${rootBadge}
+                ${wazanBadge}
+                ${word.plural && word.plural !== '-' ? `<span class="text-xs text-stone-500 dark:text-stone-400 font-arabic text-base" dir="rtl">${word.plural}</span>` : ''}
+              </div>
+            </div>
+            <div class="font-arabic arab-word font-bold text-emerald-950 dark:text-amber-100 text-right leading-tight" dir="rtl">
+              ${word.arab}
+            </div>
+          </div>
+        </div>
+        ${exampleHTML}
+        ${isOnlinePreview ? `
+          <div class="pt-2">
+            <button class="btn-save-online w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-floppy-disk"></i> Simpan ke Kamus Lokal
+            </button>
+          </div>` : ''}
+      `;
+
+      // Event Listeners tombol
+      card.querySelector('.btn-speak').addEventListener('click', () => speakArabic(word.arab));
+      card.querySelector('.btn-copy').addEventListener('click', () => copyToClipboard(word.arab));
+      const favBtn = card.querySelector('.btn-fav');
+      if (favBtn) favBtn.addEventListener('click', () => toggleFavorite(word.id));
+      const speakExBtn = card.querySelector('.btn-speak-ex');
+      if (speakExBtn) speakExBtn.addEventListener('click', () => speakArabic(word.exArab));
+      if (isCustomList) {
+        card.querySelector('.btn-delete').addEventListener('click', () => deleteCustomWord(word.id));
+      }
+      if (isOnlinePreview) {
+        card.querySelector('.btn-save-online').addEventListener('click', () => {
+          const saved = addWordIfUnique(word);
+          if (saved) {
+            showToast('Kosakata berhasil disimpan ke kamus lokal!');
+            document.getElementById('onlineResultContainer').classList.add('hidden');
+            renderDictionary();
+            renderCustomWords();
+            updateStats();
+          } else {
+            showToast('Kata ini sudah ada di kamus lokal.');
+          }
+        });
+      }
+
+      return card;
+    }
+
+    function updateStats() {
+      const total = getAllWords().length;
+      document.getElementById('statTotalWords').textContent = total;
+      document.getElementById('statBaseWords').textContent = BASE_DICTIONARY.length;
+      document.getElementById('statCustomWords').textContent = customWords.length;
+      document.getElementById('customCount').textContent = customWords.length;
+      const clearCustomBtn = document.getElementById('clearCustomBtn');
+      if (clearCustomBtn) clearCustomBtn.classList.toggle('hidden', customWords.length === 0);
+    }
+
+    function isDuplicateWord(arabText) {
+      const normalized = stripHarakat(arabText);
+      return getAllWords().some(w => stripHarakat(w.arab) === normalized);
+    }
+
+    function addWordIfUnique(wordObj) {
+      if (!wordObj.arab || !wordObj.meaning) return false;
+      if (isDuplicateWord(wordObj.arab)) return false;
+      const entry = {
+        id: 'on_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        arab: wordObj.arab.trim(),
+        latin: (wordObj.latin || '').trim(),
+        meaning: wordObj.meaning.trim(),
+        category: wordObj.category || 'Sehari-hari',
+        type: wordObj.type || 'Isim',
+        kalamType: wordObj.kalamType || '-',
+        root: wordObj.root || '-',
+        wazan: wordObj.wazan || '-',
+        plural: wordObj.plural || '-',
+        exArab: wordObj.exArab || '',
+        exId: wordObj.exId || '',
+        isCustom: true
+      };
+      customWords.unshift(entry);
+      localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(customWords));
+      return true;
+    }
+
+    // =========================================================================
+    // 4. INTEGRASI GEMINI API (PENCARIAN ONLINE & PERBANYAK KOSAKATA)
+    // =========================================================================
+    function getGeminiApiKey() {
+      return (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+    }
+
+    function updateApiKeyStatusUI() {
+      const status = document.getElementById('apiKeyStatus');
+      const input = document.getElementById('inputApiKey');
+      if (!status || !input) return;
+      const key = getGeminiApiKey();
+      input.value = key;
+      if (key) {
+        status.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>API Key tersimpan &amp; siap digunakan online.</span>';
+      } else {
+        status.innerHTML = '<span class="text-amber-600 dark:text-amber-400"><i class="fa-solid fa-circle-info mr-1"></i>Belum diisi. Kosakata offline tetap dapat digunakan penuh.</span>';
+      }
+    }
+
+    function goToApiKeySettings() {
+      document.querySelector('.tab-btn[data-tab="tambah"]').click();
+      setTimeout(() => {
+        const el = document.getElementById('inputApiKey');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.focus();
+        }
+      }, 100);
+    }
+
+    async function callGeminiWithRetry(payload, retries = 2) {
+      const apiKey = getGeminiApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      let delay = 1000;
+      for (let i = 0; i <= retries; i++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return await response.json();
+        } catch (err) {
+          if (i === retries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function searchOnlineAI(queryText) {
+      const container = document.getElementById('onlineResultContainer');
+      const q = (queryText || '').trim();
+      if (!q) {
+        showToast('Masukkan kata yang ingin dicari secara online.');
+        return;
+      }
+
+      if (!getGeminiApiKey()) {
+        container.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="bg-amber-50 dark:bg-amber-950/40 rounded-2xl border border-amber-300 dark:border-amber-700 p-4 text-sm text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-key text-amber-500 text-lg mt-0.5"></i>
+              <div>
+                <p class="font-bold">API Key Gemini belum diisi</p>
+                <p class="text-xs opacity-90">Masukkan API Key gratis dari Google AI Studio di tab Database &amp; Tambah untuk mengaktifkan pencarian online.</p>
+              </div>
+            </div>
+            <button id="btnGoToKey" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs whitespace-nowrap transition">
+              Isi API Key Sekarang
+            </button>
+          </div>`;
+        document.getElementById('btnGoToKey').addEventListener('click', goToApiKeySettings);
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="bg-white dark:bg-stone-900 rounded-2xl border border-amber-300 dark:border-amber-700 p-5 flex items-center gap-3 text-sm text-emerald-800 dark:text-emerald-200 shadow-sm">
+          <i class="fa-solid fa-spinner fa-spin text-amber-500 text-xl"></i>
+          <div>
+            <p class="font-bold">Mencari "${q}" secara online dengan AI...</p>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Menyusun harakat lengkap, akar kata, dan contoh kalimat.</p>
+          </div>
+        </div>`;
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `Bertindaklah sebagai Kamus Al-Munjid (المُنْجِدُ فِي اللُّغَةِ) dan ahli Ilmu Shorof serta Nahwu. Jelaskan kata/frasa: "${q}". Berikan:
+- arab: kata Arab berharakat lengkap (tasykil).
+- latin: transliterasi Latin yang akurat.
+- meaning: arti bahasa Indonesia (sebutkan 1–3 nuansa makna utama jika ada, dipisahkan titik koma).
+- type: hanya pilih "Isim", "Fi'il", atau "Harf".
+- kalamType: rincian jenis kalam menurut nahwu/shorof (contoh: "Fi'il Madhi Tsulatsi Mujarrad", "Isim Fa'il", "Isim Makan", "Isim Benda/Dzat", "Harf Jar", dll.).
+- category: pilih salah satu dari "Sekolah/Madrasah", "Rumah & Keluarga", "Ibadah & Agama", "Sehari-hari", "Alam & Hewan", "Makanan & Minuman", "Waktu & Angka", "Sifat & Perasaan", "Pekerjaan", "Perjalanan & Tempat".
+- root: asal/akar kata tsulatsi atau ruba'i (contoh: ك-ت-ب atau "-").
+- wazan: timbangan ilmu shorofnya berharakat lengkap (contoh: فَعَلَ - يَفْعُلُ, مَفْعَلٌ, فَاعِلٌ, فَعِيْلٌ, atau "-" untuk huruf/kata serapan).
+- plural: tashrif singkat ala Al-Munjid (untuk Fi'il: Madhi - Mudhari' - Mashdar - Amar; untuk Isim: Jamak / Muannats).
+- exArab: 1 contoh penggunaan dalam kalimat Arab berharakat lengkap.
+- exId: terjemahan bahasa Indonesia dari contoh kalimat tersebut.`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              arab: { type: 'STRING' },
+              latin: { type: 'STRING' },
+              meaning: { type: 'STRING' },
+              type: { type: 'STRING' },
+              kalamType: { type: 'STRING' },
+              category: { type: 'STRING' },
+              root: { type: 'STRING' },
+              wazan: { type: 'STRING' },
+              plural: { type: 'STRING' },
+              exArab: { type: 'STRING' },
+              exId: { type: 'STRING' }
+            },
+            required: ['arab', 'latin', 'meaning', 'type', 'kalamType', 'category', 'root', 'wazan', 'plural', 'exArab', 'exId']
+          }
+        }
+      };
+
+      try {
+        const result = await callGeminiWithRetry(payload);
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Respon kosong dari server.');
+        const data = JSON.parse(text);
+        data.id = 'preview_online';
+        container.innerHTML = '';
+        container.appendChild(createWordCard(data, false, true));
+      } catch (err) {
+        container.innerHTML = `
+          <div class="bg-red-50 dark:bg-red-950/40 rounded-2xl border border-red-200 dark:border-red-800 p-4 text-sm text-red-700 dark:text-red-300 flex items-center gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+            <div>
+              <p class="font-bold">Gagal mencari secara online</p>
+              <p class="text-xs">Pastikan perangkat Anda terhubung ke internet lalu coba kembali.</p>
+            </div>
+          </div>`;
+      }
+    }
+
+    async function generateBulkWordsAI(topic) {
+      const progress = document.getElementById('bulkProgress');
+      const progressText = document.getElementById('bulkProgressText');
+      const btn = document.getElementById('btnGenerateBulk');
+
+      if (!topic || !topic.trim()) {
+        showToast('Pilih atau ketik topik terlebih dahulu.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      progress.classList.remove('hidden');
+      progressText.textContent = `Menyusun 10 kosakata baru untuk topik "${topic}"...`;
+
+      const existingSamples = getAllWords().slice(0, 40).map(w => w.meaning).join(', ');
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `Buatkan tepat 10 kosakata Arab-Indonesia praktis dan akurat untuk topik: "${topic}". Hindari kata yang sudah ada seperti: ${existingSamples}. Setiap entri harus memiliki kata Arab berharakat lengkap (tasykil), transliterasi Latin, arti bahasa Indonesia, jenis kata ("Isim", "Fi'il", atau "Harf"), kategori (pilih dari: "Sekolah/Madrasah", "Rumah & Keluarga", "Ibadah & Agama", "Sehari-hari", "Alam & Hewan", "Makanan & Minuman", "Waktu & Angka", "Sifat & Perasaan", "Pekerjaan", "Perjalanan & Tempat"), akar kata tsulatsi (atau "-"), bentuk jamak/tashrif singkat, dan 1 contoh kalimat Arab berharakat lengkap beserta terjemahan Indonesia.`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                arab: { type: 'STRING' },
+                latin: { type: 'STRING' },
+                meaning: { type: 'STRING' },
+                type: { type: 'STRING' },
+                category: { type: 'STRING' },
+                root: { type: 'STRING' },
+                plural: { type: 'STRING' },
+                exArab: { type: 'STRING' },
+                exId: { type: 'STRING' }
+              },
+              required: ['arab', 'latin', 'meaning', 'type', 'category', 'root', 'plural', 'exArab', 'exId']
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await callGeminiWithRetry(payload);
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Respon kosong');
+        const list = JSON.parse(text);
+        let added = 0;
+        if (Array.isArray(list)) {
+          list.forEach(item => {
+            if (addWordIfUnique(item)) added++;
+          });
+        }
+        renderDictionary();
+        renderCustomWords();
+        updateStats();
+        document.getElementById('bulkModal').classList.add('hidden');
+        showToast(`Berhasil menambahkan ${added} kosakata baru dari "${topic}"!`);
+      } catch (err) {
+        progressText.textContent = 'Gagal memuat kosakata online. Periksa koneksi internet Anda dan coba lagi.';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        setTimeout(() => {
+          progress.classList.add('hidden');
+        }, 1200);
+      }
+    }
+
+    // =========================================================================
+    // 5. EXPORT / IMPORT JSON & SINKRONISASI URL CSV/JSON
+    // =========================================================================
+    function exportDictionaryJSON() {
+      const data = JSON.stringify(getAllWords(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kamus-arab-indonesia-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Database berhasil diekspor ke JSON!');
+    }
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+      return lines.slice(1).map(line => {
+        const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.trim().replace(/^"|"$/g, ''));
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+        return {
+          arab: obj.arab || obj.arabic || '',
+          latin: obj.latin || obj.transliteration || '',
+          meaning: obj.meaning || obj.arti || obj.indonesian || '',
+          type: obj.type || obj.jenis || 'Isim',
+          category: obj.category || obj.kategori || 'Sehari-hari',
+          root: obj.root || obj.akar || '-',
+          plural: obj.plural || obj.jamak || '-',
+          exArab: obj.exarab || obj.contoh_arab || '',
+          exId: obj.exid || obj.contoh_id || ''
+        };
+      });
+    }
+
+    async function syncFromUrl() {
+      const urlInput = document.getElementById('inputSyncUrl');
+      const status = document.getElementById('syncStatus');
+      const url = urlInput.value.trim();
+
+      if (!url) {
+        showToast('Masukkan URL JSON atau CSV yang valid.');
+        return;
+      }
+
+      status.classList.remove('hidden');
+      status.className = 'text-xs font-medium py-2 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+      status.textContent = 'Mengambil data dari URL...';
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let items = [];
+        try {
+          const parsed = JSON.parse(text);
+          items = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          items = parseCSV(text);
+        }
+
+        let added = 0;
+        items.forEach(item => {
+          if (addWordIfUnique(item)) added++;
+        });
+
+        renderDictionary();
+        renderCustomWords();
+        updateStats();
+        status.className = 'text-xs font-medium py-2 px-3 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200';
+        status.textContent = `Sinkronisasi selesai! ${added} kosakata baru ditambahkan dari ${items.length} entri.`;
+        showToast(`Berhasil menambahkan ${added} kosakata!`);
+      } catch (err) {
+        status.className = 'text-xs font-medium py-2 px-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300';
+        status.textContent = 'Gagal mengambil data dari URL. Pastikan URL publik mendukung CORS.';
+      }
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      if (!container) return;
+      container.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        const isActive = selectedCategory === cat;
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+          isActive
+            ? 'bg-emerald-700 text-white shadow-sm'
+            : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60'
+        }`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          selectedCategory = cat;
+          renderCategoryFilters();
+          renderDictionary();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderDictionary() {
+      const list = document.getElementById('dictionaryList');
+      const all = getAllWords();
+      const q = searchQuery.trim().toLowerCase();
+      const qNoHarakat = stripHarakat(searchQuery);
+
+      const filtered = all.filter(w => {
+        if (selectedCategory !== 'Semua' && w.category !== selectedCategory) return false;
+        if (selectedType !== 'Semua') {
+          const normalizedType = w.type === 'Huruf' ? 'Harf' : w.type;
+          if (normalizedType !== selectedType) return false;
+        }
+        if (!q) return true;
+        return (
+          w.arab.includes(q) ||
+          stripHarakat(w.arab).includes(qNoHarakat) ||
+          w.latin.toLowerCase().includes(q) ||
+          w.meaning.toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('resultCount').textContent = `Menampilkan ${filtered.length} kata`;
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="col-span-full text-center py-10 px-4 bg-white dark:bg-stone-900 rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 space-y-3">
+            <i class="fa-solid fa-magnifying-glass text-3xl text-stone-300 dark:text-stone-600"></i>
+            <div>
+              <p class="font-semibold text-stone-700 dark:text-stone-300">"${searchQuery}" belum ada di database lokal</p>
+              <p class="text-xs text-stone-500 mt-1">Gunakan pencarian online AI untuk menerjemahkan &amp; menyimpannya ke kamus.</p>
+            </div>
+            <button id="emptyStateOnlineBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow transition">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Cari "${searchQuery}" Online Sekarang
+            </button>
+          </div>`;
+        const btn = document.getElementById('emptyStateOnlineBtn');
+        if (btn) btn.addEventListener('click', () => searchOnlineAI(searchQuery));
+        return;
+      }
+
+      filtered.forEach(w => list.appendChild(createWordCard(w, false)));
+    }
+
+    function renderFavorites() {
+      const list = document.getElementById('favoritesList');
+      const clearBtn = document.getElementById('clearFavBtn');
+      const favWords = getAllWords().filter(w => favorites.includes(w.id));
+
+      clearBtn.classList.toggle('hidden', favWords.length === 0);
+      list.innerHTML = '';
+
+      if (favWords.length === 0) {
+        list.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white dark:bg-stone-900 rounded-2xl border border-dashed border-stone-300 dark:border-stone-700">
+            <i class="fa-regular fa-star text-3xl text-amber-400 mb-3"></i>
+            <p class="font-semibold text-stone-700 dark:text-stone-300">Belum ada kosakata favorit</p>
+            <p class="text-xs text-stone-500 mt-1">Tekan ikon bintang pada kartu kata untuk menyimpannya di sini.</p>
+          </div>`;
+        return;
+      }
+
+      favWords.forEach(w => list.appendChild(createWordCard(w, false)));
+    }
+
+    function renderCustomWords() {
+      const list = document.getElementById('customWordsList');
+      document.getElementById('customCount').textContent = customWords.length;
+      list.innerHTML = '';
+
+      if (customWords.length === 0) {
+        list.innerHTML = `<p class="text-xs text-stone-500 dark:text-stone-400 bg-white dark:bg-stone-900 p-4 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 text-center">Belum ada kata tambahan yang Anda buat.</p>`;
+        return;
+      }
+
+      customWords.forEach(w => list.appendChild(createWordCard(w, true)));
+    }
+
+    function deleteCustomWord(id) {
+      customWords = customWords.filter(w => w.id !== id);
+      favorites = favorites.filter(f => f !== id);
+      localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(customWords));
+      localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(favorites));
+      updateFavBadge();
+      renderCustomWords();
+      renderDictionary();
+      renderFavorites();
+      showToast('Kata tambahan berhasil dihapus.');
+    }
+
+    // =========================================================================
+    // 4. LOGIKA QUIZ SINGKAT
+    // =========================================================================
+    function generateQuiz() {
+      const pool = getAllWords();
+      if (pool.length < 4) return;
+
+      quizAnswered = false;
+      const correct = pool[Math.floor(Math.random() * pool.length)];
+      quizCurrent = correct;
+
+      const options = [correct];
+      while (options.length < 4) {
+        const candidate = pool[Math.floor(Math.random() * pool.length)];
+        if (!options.some(o => o.id === candidate.id)) {
+          options.push(candidate);
+        }
+      }
+      // Acak urutan pilihan
+      options.sort(() => Math.random() - 0.5);
+
+      document.getElementById('quizArabWord').textContent = correct.arab;
+      document.getElementById('quizLatinWord').textContent = correct.latin;
+      document.getElementById('quizNumber').textContent = quizNumber;
+      document.getElementById('quizScore').textContent = quizScore;
+
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.add('hidden');
+
+      const optContainer = document.getElementById('quizOptions');
+      optContainer.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'p-3.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:border-emerald-500 font-medium text-sm text-stone-800 dark:text-stone-100 transition';
+        btn.textContent = opt.meaning;
+        btn.addEventListener('click', () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+
+          const allBtns = optContainer.querySelectorAll('button');
+          allBtns.forEach(b => (b.disabled = true));
+
+          if (opt.id === correct.id) {
+            quizScore += 10;
+            btn.className = 'p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-100 dark:bg-emerald-900/50 font-bold text-sm text-emerald-900 dark:text-emerald-200';
+            feedback.textContent = 'Benar! Mumtaaz! (+10 poin)';
+            feedback.className = 'text-sm font-semibold py-2.5 px-4 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+          } else {
+            btn.className = 'p-3.5 rounded-xl border-2 border-red-500 bg-red-100 dark:bg-red-900/40 font-semibold text-sm text-red-800 dark:text-red-200';
+            allBtns.forEach(b => {
+              if (b.textContent === correct.meaning) {
+                b.className = 'p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-100 dark:bg-emerald-900/50 font-bold text-sm text-emerald-900 dark:text-emerald-200';
+              }
+            });
+            feedback.textContent = `Kurang tepat. Jawaban yang benar: "${correct.meaning}"`;
+            feedback.className = 'text-sm font-semibold py-2.5 px-4 rounded-xl bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300';
+          }
+          document.getElementById('quizScore').textContent = quizScore;
+          feedback.classList.remove('hidden');
+        });
+        optContainer.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 5. INISIALISASI EVENT & TEMA
+    // =========================================================================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-amber-300';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon text-amber-300';
+      }
+      localStorage.setItem(STORAGE_KEYS.THEME, theme);
+    }
+
+    function applyArabSize(size) {
+      document.body.classList.remove('arab-size-normal', 'arab-size-large');
+      document.body.classList.add(size === 'large' ? 'arab-size-large' : 'arab-size-normal');
+      document.getElementById('arabSizeLabel').textContent = size === 'large' ? 'Besar' : 'Normal';
+      localStorage.setItem(STORAGE_KEYS.ARAB_SIZE, size);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Muat tema & ukuran teks Arab tersimpan
+      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light');
+      applyArabSize(localStorage.getItem(STORAGE_KEYS.ARAB_SIZE) || 'normal');
+
+      document.getElementById('toggleTheme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      document.getElementById('toggleArabSize').addEventListener('click', () => {
+        const isLarge = document.body.classList.contains('arab-size-large');
+        applyArabSize(isLarge ? 'normal' : 'large');
+        showToast(`Ukuran teks Arab: ${isLarge ? 'Normal' : 'Besar'}`);
+      });
+
+      // Navigasi Tab
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active', 'border-amber-400', 'text-amber-300');
+            b.classList.add('border-transparent', 'text-emerald-100/80');
+          });
+          btn.classList.add('active', 'border-amber-400', 'text-amber-300');
+          btn.classList.remove('border-transparent', 'text-emerald-100/80');
+
+          document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+          document.getElementById(`tab-${target}`).classList.remove('hidden');
+
+          if (target === 'favorit') renderFavorites();
+          if (target === 'tambah') renderCustomWords();
+          if (target === 'quiz' && !quizCurrent) generateQuiz();
+        });
+      });
+
+      // Pencarian
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', !searchQuery);
+        renderDictionary();
+      });
+      searchInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && searchInput.value.trim()) {
+          e.preventDefault();
+          searchOnlineAI(searchInput.value);
+        }
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        document.getElementById('onlineResultContainer').classList.add('hidden');
+        renderDictionary();
+        searchInput.focus();
+      });
+      document.getElementById('btnOnlineSearch').addEventListener('click', () => {
+        searchOnlineAI(searchInput.value);
+      });
+
+      // Modal Bulk Online
+      const bulkModal = document.getElementById('bulkModal');
+      document.getElementById('openBulkModalBtn').addEventListener('click', () => bulkModal.classList.remove('hidden'));
+      document.getElementById('openBulkModalBtn2').addEventListener('click', () => bulkModal.classList.remove('hidden'));
+      document.getElementById('closeBulkModalBtn').addEventListener('click', () => bulkModal.classList.add('hidden'));
+      bulkModal.addEventListener('click', e => {
+        if (e.target === bulkModal) bulkModal.classList.add('hidden');
+      });
+      document.querySelectorAll('.topic-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('bulkTopicInput').value = btn.textContent;
+        });
+      });
+      document.getElementById('btnGenerateBulk').addEventListener('click', () => {
+        generateBulkWordsAI(document.getElementById('bulkTopicInput').value);
+      });
+
+      // Export / Import / Sync URL
+      document.getElementById('btnExportJson').addEventListener('click', exportDictionaryJSON);
+      document.getElementById('inputImportJson').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const list = Array.isArray(parsed) ? parsed : [];
+            let added = 0;
+            list.forEach(item => {
+              if (addWordIfUnique(item)) added++;
+            });
+            renderDictionary();
+            renderCustomWords();
+            updateStats();
+            showToast(`Impor selesai! ${added} kosakata baru ditambahkan.`);
+          } catch {
+            showToast('Format file JSON tidak valid.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnSyncUrl').addEventListener('click', syncFromUrl);
+
+      // Hapus semua kata tambahan
+      document.getElementById('clearCustomBtn').addEventListener('click', () => {
+        customWords = [];
+        localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(customWords));
+        updateStats();
+        renderCustomWords();
+        renderDictionary();
+        showToast('Semua kosakata tambahan telah dihapus.');
+      });
+
+      // Saran kata populer
+      document.querySelectorAll('.suggestion-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          searchInput.value = chip.textContent;
+          searchQuery = chip.textContent;
+          clearSearchBtn.classList.remove('hidden');
+          renderDictionary();
+        });
+      });
+
+      // Filter jenis kata
+      document.querySelectorAll('.type-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          selectedType = chip.dataset.type;
+          document.querySelectorAll('.type-chip').forEach(c => {
+            c.className = 'type-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition';
+          });
+          chip.className = 'type-chip active px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500 text-white transition';
+          renderDictionary();
+        });
+      });
+
+      // Hapus semua favorit
+      document.getElementById('clearFavBtn').addEventListener('click', () => {
+        favorites = [];
+        localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(favorites));
+        updateFavBadge();
+        renderFavorites();
+        renderDictionary();
+        showToast('Semua favorit telah dibersihkan.');
+      });
+
+      // Form tambah kata
+      document.getElementById('addWordForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const newWord = {
+          id: 'c_' + Date.now(),
+          arab: document.getElementById('inputArab').value.trim(),
+          latin: document.getElementById('inputLatin').value.trim(),
+          meaning: document.getElementById('inputMeaning').value.trim(),
+          category: document.getElementById('inputCategory').value,
+          type: document.getElementById('inputType').value,
+          plural: document.getElementById('inputPlural').value.trim() || '-',
+          exArab: document.getElementById('inputExArab').value.trim(),
+          exId: document.getElementById('inputExId').value.trim(),
+          isCustom: true
+        };
+        customWords.unshift(newWord);
+        localStorage.setItem(STORAGE_KEYS.CUSTOM, JSON.stringify(customWords));
+        e.target.reset();
+        renderCustomWords();
+        renderDictionary();
+        showToast('Kosakata baru berhasil disimpan!');
+      });
+
+      // Quiz
+      document.getElementById('quizAudioBtn').addEventListener('click', () => {
+        if (quizCurrent) speakArabic(quizCurrent.arab);
+      });
+      document.getElementById('nextQuizBtn').addEventListener('click', () => {
+        quizNumber++;
+        generateQuiz();
+      });
+
+      // Render awal
+      updateFavBadge();
+      updateStats();
+      updateApiKeyStatusUI();
+      renderCategoryFilters();
+      renderDictionary();
+
+      // Event Simpan & Toggle Visibilitas API Key
+      const apiKeyInput = document.getElementById('inputApiKey');
+      document.getElementById('toggleApiKeyVis').addEventListener('click', () => {
+        const isPass = apiKeyInput.type === 'password';
+        apiKeyInput.type = isPass ? 'text' : 'password';
+        document.querySelector('#toggleApiKeyVis i').className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+      });
+      document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+        localStorage.setItem(STORAGE_KEYS.API_KEY, apiKeyInput.value.trim());
+        updateApiKeyStatusUI();
+        showToast(apiKeyInput.value.trim() ? 'API Key berhasil disimpan!' : 'API Key dikosongkan.');
+      });
+    });
+  </script>
+</body>
+</html>
