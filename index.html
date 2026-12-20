@@ -74,6 +74,56 @@
       background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
       background-size: 20px 20px;
     }
+
+    /* Penyempurnaan tampilan ponsel */
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { overscroll-behavior-y: contain; }
+    button, input, select, textarea { touch-action: manipulation; }
+    button { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid rgba(245,158,11,.65); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      body { padding-bottom: env(safe-area-inset-bottom); }
+      header { padding-top: env(safe-area-inset-top); }
+      header > div:first-child { padding-top: .7rem; padding-bottom: .7rem; }
+      header h1 { font-size: clamp(1rem, 4.4vw, 1.2rem); line-height: 1.25; }
+      header nav { scroll-snap-type: x proximity; padding-bottom: 1px; }
+      header nav .tab-btn { scroll-snap-align: start; min-height: 46px; padding-left: .85rem; padding-right: .85rem; }
+      main { padding-left: .85rem !important; padding-right: .85rem !important; padding-top: 1rem !important; }
+      .tab-content { min-width: 0; }
+      .tab-content > div,
+      .tab-content .bg-white { min-width: 0; }
+      #tab-kamus > div:first-child { padding: .9rem; border-radius: 1.15rem; gap: .85rem; }
+      #searchInput { min-height: 49px; font-size: 16px; }
+      #btnOnlineSearch { min-height: 46px; width: 100%; }
+      #openBulkModalBtn { min-height: 38px; }
+      #categoryFilters { margin-right: -.15rem; padding-bottom: .35rem; }
+      #categoryFilters > * { flex: 0 0 auto; }
+      .type-chip { min-height: 34px; }
+      #dictionaryList, #favoritesList, #customWordsList { grid-template-columns: minmax(0,1fr); gap: .8rem; }
+      #dictionaryList > div, #favoritesList > div, #customWordsList > div {
+        border-radius: 1.15rem; padding: 1rem; gap: .8rem;
+        box-shadow: 0 4px 18px rgba(15,23,42,.045);
+      }
+      .arab-size-normal .arab-word { font-size: 2.05rem; }
+      .arab-size-large .arab-word { font-size: 2.55rem; }
+      .arab-size-normal .arab-sentence { font-size: 1.3rem; }
+      .arab-size-large .arab-sentence { font-size: 1.55rem; }
+      .btn-speak, .btn-copy, .btn-fav, .btn-delete { width: 2.55rem !important; height: 2.55rem !important; border-radius: .85rem !important; }
+      .btn-speak-ex { width: 2.35rem !important; height: 2.35rem !important; }
+      #tab-tambah .p-5, #tab-tambah .sm\\:p-6 { padding: 1rem; }
+      #tab-quiz > div { padding: 1rem; border-radius: 1.25rem; }
+      #quizOptions button { min-height: 52px; text-align: center; }
+      #nextQuizBtn { min-height: 50px; }
+      #bulkModal { align-items: flex-end; padding: .55rem; }
+      #bulkModal > div { max-height: calc(100dvh - 1.1rem); overflow-y: auto; border-radius: 1.35rem; }
+      #toast { bottom: calc(1rem + env(safe-area-inset-bottom)); width: calc(100% - 2rem); max-width: 420px; }
+      #toast > div { justify-content: center; text-align: center; }
+      footer { margin-top: 1.5rem !important; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body class="bg-stone-50 text-stone-800 dark:bg-stone-950 dark:text-stone-100 transition-colors duration-200 min-h-screen flex flex-col arab-size-normal">
@@ -714,18 +764,83 @@
       }, 2200);
     }
 
-    // Pelafalan Audio (Web Speech API)
+    // Pelafalan Arab yang lebih ramah Android Chrome.
+    // Android kadang memuat daftar suara beberapa saat setelah halaman dibuka.
+    let arabicSpeechVoices = [];
+    let speechLoadTimer = null;
+
+    function refreshArabicVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      arabicSpeechVoices = window.speechSynthesis.getVoices() || [];
+      return arabicSpeechVoices;
+    }
+
+    function findArabicVoice() {
+      const voices = refreshArabicVoices();
+      return voices.find(v => /^ar([-_]|$)/i.test(v.lang || '')) ||
+             voices.find(v => /arabic|العربية/i.test((v.name || '') + ' ' + (v.lang || ''))) ||
+             null;
+    }
+
+    if ('speechSynthesis' in window) {
+      refreshArabicVoices();
+      window.speechSynthesis.addEventListener?.('voiceschanged', refreshArabicVoices);
+      // Fallback untuk browser Android yang belum mengirim voiceschanged saat awal.
+      speechLoadTimer = setTimeout(refreshArabicVoices, 700);
+    }
+
     function speakArabic(text) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Browser tidak mendukung fitur suara.');
+      const phrase = String(text || '').trim();
+      if (!phrase) {
+        showToast('Tidak ada teks untuk diperdengarkan.');
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ar-SA';
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-      showToast('Memutar pelafalan...');
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        showToast('Fitur suara tidak didukung. Coba buka dengan Chrome Android terbaru.');
+        return;
+      }
+
+      try {
+        const synth = window.speechSynthesis;
+        synth.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(phrase);
+        utterance.lang = 'ar-SA';
+        utterance.rate = 0.78;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        const voice = findArabicVoice();
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang || 'ar-SA';
+        }
+
+        utterance.onstart = () => showToast('Sedang memutar pelafalan Arab…');
+        utterance.onend = () => {};
+        utterance.onerror = (event) => {
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            showToast('Izinkan suara/media di pengaturan browser Android.');
+          } else if (event.error === 'language-unavailable' || event.error === 'voice-unavailable') {
+            showToast('Suara Arab belum tersedia. Aktifkan/pasang layanan TTS Arab di Android.');
+          } else {
+            showToast('Suara gagal diputar. Coba tekan tombol sekali lagi.');
+          }
+        };
+
+        // Chrome Android dapat berhenti sementara setelah cancel(); resume membantu
+        // memastikan antrean TTS berjalan dari interaksi tombol pengguna.
+        synth.resume();
+        synth.speak(utterance);
+
+        // Jangan menganggap sukses sebelum event onstart. Beri petunjuk bila
+        // browser tidak menyediakan voice Arab di perangkat.
+        if (!voice) {
+          showToast('Meminta suara Arab dari Android…');
+        }
+      } catch (err) {
+        showToast('Suara belum dapat diputar. Coba gunakan Chrome Android.');
+      }
     }
 
     // Salin ke Clipboard (aman di iFrame)
@@ -784,7 +899,7 @@
         <div class="mt-2 pt-3 border-t border-stone-100 dark:border-stone-800 space-y-1">
           <div class="flex items-start justify-between gap-2">
             <p class="font-arabic arab-sentence text-emerald-900 dark:text-emerald-200 text-right flex-1 leading-relaxed" dir="rtl">${word.exArab}</p>
-            <button class="btn-speak-ex shrink-0 w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs transition" title="Putar contoh kalimat">
+            <button class="btn-speak-ex shrink-0 w-8 h-8 rounded-xl select-none bg-stone-100 dark:bg-stone-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs transition" title="Putar contoh kalimat">
               <i class="fa-solid fa-volume-high"></i>
             </button>
           </div>
@@ -815,7 +930,7 @@
               ${word.isCustom && !isOnlinePreview ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">Lokal/Online</span>' : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button class="btn-speak w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-sm transition" title="Dengarkan">
+              <button class="btn-speak w-9 h-9 rounded-xl select-none bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-sm transition" title="Dengarkan">
                 <i class="fa-solid fa-volume-high"></i>
               </button>
               <button class="btn-copy w-8 h-8 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 flex items-center justify-center text-sm transition" title="Salin teks Arab">
